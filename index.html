@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Harga - Aplikasi Kasir</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+    <section class="max-w-6xl mx-auto px-4 py-16">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Pilih Paket Sesuai Kebutuhan Bisnis Anda</h1>
+            <p class="text-gray-600 mb-6">Solusi kasir modern untuk UMKM, kafe, angkringan, hingga toko ritel.</p>
+            
+            <!-- Toggle Bulanan / Tahunan -->
+            <div class="inline-flex items-center bg-gray-200 p-1 rounded-full">
+                <button id="btn-bulanan" onclick="setBilling('bulanan')" class="px-5 py-2 rounded-full text-sm font-semibold bg-blue-600 text-white transition">Bulanan</button>
+                <button id="btn-tahunan" onclick="setBilling('tahunan')" class="px-5 py-2 rounded-full text-sm font-semibold text-gray-700 transition">Tahunan (Hemat 20%)</button>
+            </div>
+        </div>
+
+        <!-- Grid Kartu Harga -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            
+            <!-- Paket 1: Starter -->
+            <div class="bg-white rounded-2xl shadow-md p-8 border border-gray-100 flex flex-col">
+                <h2 class="text-xl font-bold text-gray-900">Starter</h2>
+                <p class="text-sm text-gray-500 mt-1">Cocok untuk usaha rintisan & stand kecil.</p>
+                <div class="my-6">
+                    <span class="text-4xl font-extrabold text-gray-900" id="harga-starter">Rp 49.000</span>
+                    <span class="text-gray-500 text-sm" id="periode-starter">/bulan</span>
+                </div>
+                <ul class="space-y-3 text-sm text-gray-600 mb-8 flex-1">
+                    <li>✔ 1 Perangkat / Kasir</li>
+                    <li>✔ Maksimal 100 Produk</li>
+                    <li>✔ Cetak Struk Thermal (Bluetooth)</li>
+                    <li>✔ Laporan Penjualan Harian</li>
+                </ul>
+                <a href="https://wa.me/6281234567890?text=Halo,%20saya%20tertarik%20dengan%20paket%20Starter" target="_blank" class="w-full text-center bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold py-3 rounded-xl transition">Pilih Starter</a>
+            </div>
+
+            <!-- Paket 2: Pro (Terlaris) -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 border-2 border-blue-600 relative flex flex-col">
+                <span class="absolute -top-3.5 right-6 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase">Terlaris</span>
+                <h2 class="text-xl font-bold text-gray-900">Pro</h2>
+                <p class="text-sm text-gray-500 mt-1">Paling pas untuk kafe, resto, & toko ramai.</p>
+                <div class="my-6">
+                    <span class="text-4xl font-extrabold text-blue-600" id="harga-pro">Rp 99.000</span>
+                    <span class="text-gray-500 text-sm" id="periode-pro">/bulan</span>
+                </div>
+                <ul class="space-y-3 text-sm text-gray-600 mb-8 flex-1">
+                    <li>✔ Hingga 3 Perangkat / Kasir</li>
+                    <li>✔ Produk Tanpa Batas</li>
+                    <li>✔ Manajemen Stok & Bahan Baku</li>
+                    <li>✔ Laporan Laba Rugi & HPP Otomatis</li>
+                    <li>✔ Support QRIS & Multi-Pembayaran</li>
+                </ul>
+                <a href="https://wa.me/6281234567890?text=Halo,%20saya%20tertarik%20dengan%20paket%20Pro" target="_blank" class="w-full text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition">Pilih Pro</a>
+            </div>
+
+            <!-- Paket 3: Enterprise -->
+            <div class="bg-white rounded-2xl shadow-md p-8 border border-gray-100 flex flex-col">
+                <h2 class="text-xl font-bold text-gray-900">Enterprise</h2>
+                <p class="text-sm text-gray-500 mt-1">Untuk bisnis dengan banyak cabang.</p>
+                <div class="my-6">
+                    <span class="text-4xl font-extrabold text-gray-900" id="harga-enterprise">Rp 199.000</span>
+                    <span class="text-gray-500 text-sm" id="periode-enterprise">/bulan</span>
+                </div>
+                <ul class="space-y-3 text-sm text-gray-600 mb-8 flex-1">
+                    <li>✔ Perangkat Tanpa Batas</li>
+                    <li>✔ Multi-Cabang & Transfer Stok</li>
+                    <li>✔ Hak Akses Karyawan & Absensi</li>
+                    <li>✔ Ekspor Laporan ke Excel & PDF</li>
+                    <li>✔ Prioritas Support 24/7</li>
+                </ul>
+                <a href="https://wa.me/6281234567890?text=Halo,%20saya%20tertarik%20dengan%20paket%20Enterprise" target="_blank" class="w-full text-center bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold py-3 rounded-xl transition">Hubungi Kami</a>
+            </div>
+
+        </div>
+    </section>
+
+    <script>
+        function setBilling(mode) {
+            const btnBulanan = document.getElementById('btn-bulanan');
+            const btnTahunan = document.getElementById('btn-tahunan');
+
+            if (mode === 'tahunan') {
+                btnTahunan.classList.add('bg-blue-600', 'text-white');
+                btnTahunan.classList.remove('text-gray-700');
+                btnBulanan.classList.remove('bg-blue-600', 'text-white');
+                btnBulanan.classList.add('text-gray-700');
+
+                document.getElementById('harga-starter').innerText = 'Rp 470.000';
+                document.getElementById('periode-starter').innerText = '/tahun';
+                document.getElementById('harga-pro').innerText = 'Rp 950.000';
+                document.getElementById('periode-pro').innerText = '/tahun';
+                document.getElementById('harga-enterprise').innerText = 'Rp 1.910.000';
+                document.getElementById('periode-enterprise').innerText = '/tahun';
+            } else {
+                btnBulanan.classList.add('bg-blue-600', 'text-white');
+                btnBulanan.classList.remove('text-gray-700');
+                btnTahunan.classList.remove('bg-blue-600', 'text-white');
+                btnTahunan.classList.add('text-gray-700');
+
+                document.getElementById('harga-starter').innerText = 'Rp 49.000';
+                document.getElementById('periode-starter').innerText = '/bulan';
+                document.getElementById('harga-pro').innerText = 'Rp 99.000';
+                document.getElementById('periode-pro').innerText = '/bulan';
+                document.getElementById('harga-enterprise').innerText = 'Rp 199.000';
+                document.getElementById('periode-enterprise').innerText = '/bulan';
+            }
+        }
+    </script>
+</body>
+</html>
