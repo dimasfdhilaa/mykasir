@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1412" />
+  <title>Kedai Sopikopi Baby CEO — POS & Akuntansi Biaya</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+          colors: {
+            obsidian: '#0b1412',
+            emeraldDeep: '#101e1a',
+            emeraldCard: '#142621',
+            gold: {
+              light: '#f4e4b3',
+              DEFAULT: '#d4af37',
+              dark: '#a9821f'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(212,175,55,0.08), transparent 42%),
+        radial-gradient(circle at 80% 100%, rgba(16,185,129,0.08), transparent 40%),
+        #070d0b;
+      color: #f4f1ea;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #0d1815;
+      box-shadow: 0 0 60px rgba(0,0,0,0.65);
+      position: relative;
+      padding-bottom: 92px;
+      border-left: 1px solid rgba(212,175,55,0.08);
+      border-right: 1px solid rgba(212,175,55,0.08);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #e7c967 0%, #d4af37 50%, #b08922 100%);
+    }
+    .gold-soft {
+      background: linear-gradient(135deg, rgba(212,175,55,0.16) 0%, rgba(16,185,129,0.12) 100%);
+      border: 1px solid rgba(212,175,55,0.28);
+    }
+    .glass-card {
+      background: rgba(20, 38, 33, 0.86);
+      border: 1px solid rgba(52, 92, 79, 0.55);
+      backdrop-filter: blur(8px);
+    }
+    .card-hover {
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .card-hover:active { transform: scale(0.98); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 0.4; }
+    .toast-enter {
+      animation: toastIn 0.22s ease forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .receipt-paper {
+      font-family: 'Courier New', Courier, monospace;
+      color: #111;
+      background: #fffdf7;
+      line-height: 1.45;
+    }
+    .receipt-paper.size-58 { font-size: 11px; }
+    .receipt-paper.size-80 { font-size: 12px; }
+    @media print {
+      @page { margin: 0; }
+      body, html {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body * { visibility: hidden !important; }
+      #print-area, #print-area * { visibility: visible !important; }
+      #print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 58mm !important;
+        max-width: 58mm !important;
+        background: #fff !important;
+        color: #000 !important;
+        padding: 3mm 2.5mm !important;
+        margin: 0 !important;
+        font-family: 'Courier New', Courier, monospace !important;
+        font-size: 10.5px !important;
+        line-height: 1.35 !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+      }
+      #print-area.size-80 {
+        width: 80mm !important;
+        max-width: 80mm !important;
+        font-size: 11.5px !important;
+        padding: 4mm 4mm !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-[#0b1512]/95 backdrop-blur-md border-b border-amber-500/15 px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <div class="w-7 h-7 rounded-xl gold-gradient text-[#0b1412] flex items-center justify-center shrink-0 shadow">
+            <i data-lucide="coffee" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 id="hdr-store-name" class="text-[12.5px] font-extrabold tracking-wide text-amber-300 truncate leading-tight">KEDAI SOPIKOPI BABY CEO</h1>
+            <p id="hdr-subtitle" class="text-[10px] text-emerald-200/70 truncate leading-tight">POS & Akuntansi Biaya • BB • TK • BOP</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-emeraldCard border border-emerald-800/60 text-emerald-200 hover:text-amber-300" title="Pengaturan Toko & Data">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+        <button onclick="openProductModal()" class="p-2 rounded-xl bg-emeraldCard border border-amber-500/30 text-amber-300 hover:bg-emerald-900" title="Tambah Menu Baru">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+        </button>
+        <button onclick="openCartModal()" class="relative p-2 rounded-xl gold-gradient text-[#0b1412] shadow" title="Buka Keranjang">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span id="cart-badge" class="hidden absolute -top-1.5 -right-1.5 bg-rose-600 text-white text-[9.5px] font-extrabold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border border-[#0b1412]">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ TAB 1: KASIR (POS) ============ -->
+    <main id="tab-kasir" class="p-3.5 space-y-3">
+      <!-- Quick KPI Strip -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="glass-card rounded-xl px-2.5 py-2">
+          <p class="text-[9.5px] text-emerald-200/65">Omzet Hari Ini</p>
+          <p id="pos-mini-omzet" class="text-[11.5px] font-extrabold text-amber-300 truncate">Rp 0</p>
+        </div>
+        <div class="glass-card rounded-xl px-2.5 py-2">
+          <p class="text-[9.5px] text-emerald-200/65">Transaksi</p>
+          <p id="pos-mini-tx" class="text-[11.5px] font-extrabold text-white">0 Nota</p>
+        </div>
+        <div class="glass-card rounded-xl px-2.5 py-2">
+          <p class="text-[9.5px] text-emerald-200/65">Stok Menipis</p>
+          <p id="pos-mini-low" class="text-[11.5px] font-extrabold text-rose-300">0 Item</p>
+        </div>
+      </div>
+
+      <!-- Search + Category Filter -->
+      <div class="space-y-2">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-emerald-300/60 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="pos-search" oninput="renderMenu()" type="text" placeholder="Cari menu (contoh: pisang, latte, lenggang...)" class="w-full bg-[#09120f] border border-emerald-800/70 rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-emerald-200/40 focus:outline-none focus:border-amber-400/60" />
+          <button id="pos-search-clear" onclick="clearPosSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-emerald-200/60">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="pos-cat-bar">
+          <button data-cat="Semua" onclick="setCategory('Semua')" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold">Semua</button>
+          <button data-cat="Makanan" onclick="setCategory('Makanan')" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold">Makanan</button>
+          <button data-cat="Minuman" onclick="setCategory('Minuman')" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold">Minuman</button>
+          <button data-cat="Tambahan" onclick="setCategory('Tambahan')" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold">Menu Tambahan</button>
+        </div>
+      </div>
+
+      <!-- Menu Grid 2 Columns (Portrait Friendly) -->
+      <div id="menu-grid" class="grid grid-cols-2 gap-2.5"></div>
+      <div id="menu-empty" class="hidden text-center py-10 text-xs text-emerald-200/60">
+        Menu tidak ditemukan. Coba kata kunci lain atau tekan tombol <b>+</b> di atas.
+      </div>
+    </main>
+
+    <!-- ============ TAB 2: AKUNTANSI BIAYA ============ -->
+    <main id="tab-akuntansi" class="hidden p-3.5 space-y-3">
+      <!-- Sub-tabs -->
+      <div class="grid grid-cols-4 gap-1 bg-[#09120f] p-1 rounded-xl border border-emerald-900/70">
+        <button data-sub="gabung" onclick="setAccSub('gabung')" class="acc-sub-btn py-1.5 rounded-lg text-[10.5px] font-bold">BB+TK+BOP</button>
+        <button data-sub="tk" onclick="setAccSub('tk')" class="acc-sub-btn py-1.5 rounded-lg text-[10.5px] font-bold">TK</button>
+        <button data-sub="bop" onclick="setAccSub('bop')" class="acc-sub-btn py-1.5 rounded-lg text-[10.5px] font-bold">BOP</button>
+        <button data-sub="fifo" onclick="setAccSub('fifo')" class="acc-sub-btn py-1.5 rounded-lg text-[10.5px] font-bold">FIFO</button>
+      </div>
+
+      <!-- Sub 1: Penggabungan Biaya Produksi -->
+      <section id="acc-panel-gabung" class="space-y-3">
+        <div class="gold-soft rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="calculator" class="w-4 h-4"></i> Dasar Alokasi Per Porsi
+            </h2>
+            <span class="text-[9.5px] px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-200 border border-emerald-700/60" id="acc-target-badge">80 porsi/hr</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-[#09120f]/90 rounded-xl p-2">
+              <p class="text-[9.5px] text-emerald-200/65">TK / Porsi</p>
+              <p id="acc-tk-unit" class="text-xs font-extrabold text-amber-300 mt-0.5">Rp 2.000</p>
+            </div>
+            <div class="bg-[#09120f]/90 rounded-xl p-2">
+              <p class="text-[9.5px] text-emerald-200/65">BOP / Porsi</p>
+              <p id="acc-bop-unit" class="text-xs font-extrabold text-amber-300 mt-0.5">Rp 625</p>
+            </div>
+            <div class="bg-[#09120f]/90 rounded-xl p-2">
+              <p class="text-[9.5px] text-emerald-200/65">TK+BOP / Porsi</p>
+              <p id="acc-ov-unit" class="text-xs font-extrabold text-emerald-300 mt-0.5">Rp 2.625</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <label class="text-[10.5px] text-emerald-100/80 whitespace-nowrap">Target Terjual/Hari:</label>
+            <input id="inp-target-daily" type="number" min="1" class="w-20 bg-[#09120f] border border-emerald-700 rounded-lg px-2 py-1 text-xs text-white text-center" />
+            <button onclick="saveTargetDaily()" class="flex-1 py-1.5 rounded-lg gold-gradient text-[#0b1412] text-[10.5px] font-extrabold">Terapkan</button>
+          </div>
+        </div>
+
+        <!-- Warning Selisih Tipis -->
+        <div id="acc-thin-warning" class="hidden bg-amber-500/10 border border-amber-400/40 rounded-xl p-2.5 text-[10.5px] text-amber-200 flex gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-amber-300 mt-0.5"></i>
+          <div id="acc-thin-warning-text"></div>
+        </div>
+
+        <!-- Kartu Biaya Per Menu -->
+        <div class="flex items-center justify-between">
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-emerald-200/80">Biaya Produksi & Selisih/Porsi</h3>
+          <button onclick="exportCostCSV()" class="text-[10.5px] text-amber-300 font-semibold flex items-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+          </button>
+        </div>
+        <div id="acc-menu-list" class="space-y-2"></div>
+
+        <!-- Catatan Verifikasi Dokumen -->
+        <details class="glass-card rounded-xl p-3 text-[11px] text-emerald-100/80">
+          <summary class="font-bold text-amber-300 cursor-pointer flex items-center justify-between">
+            <span>Catatan Koreksi Angka Dokumen (2.2 vs 5.4)</span>
+            <span class="text-[10px] text-emerald-200/60">ketuk</span>
+          </summary>
+          <ul class="mt-2 space-y-1.5 list-disc pl-4 text-[10.5px] leading-relaxed">
+            <li><b>Pisang Goreng Wijen Ori:</b> Tabel 2.2 mencatat BB Rp 5.500 (2.500 + 2.000 + 1.000), sedangkan Tabel 5.4 mencatat Rp 4.500. Aplikasi memakai rincian resep Tabel 2.2 (Rp 5.500) & bisa diubah bebas lewat ikon pensil.</li>
+            <li><b>Creamy Latte:</b> Tabel 5.4 tertulis BB Rp 5.000 → total Rp 5.625, padahal 5.000 + 2.000 + 625 = <b>Rp 7.625</b>. Dengan rincian Tabel 2.2 (BB Rp 5.500), total biaya produksi = <b>Rp 8.125</b>.</li>
+            <li><b>Coffee:</b> Tabel 5.4 tertulis BB Rp 3.000 → total Rp 8.425. Dengan rincian Tabel 2.2 (BB Rp 5.300), total biaya produksi = <b>Rp 7.925</b>.</li>
+            <li><b>Pempek, Lenggang, Mie Campur, Ice, Teh, Squash:</b> diberi resep estimasi awal karena dokumen belum mencantumkan angka lengkapnya. Sesuaikan dengan nota pemasok asli.</li>
+            <li>Selisih per porsi = <i>Harga Jual − (BB + TK + BOP)</i>. Ini <b>belum</b> laba bersih karena masih harus dikurangi sewa, promosi, admin, pajak, dan produk tidak terjual.</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- Sub 2: Tenaga Kerja (TK) -->
+      <section id="acc-panel-tk" class="hidden space-y-3">
+        <div class="glass-card rounded-2xl p-3.5 space-y-3">
+          <h2 class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+            <i data-lucide="users" class="w-4 h-4"></i> Perhitungan Biaya Tenaga Kerja (TK)
+          </h2>
+          <p class="text-[10.5px] text-emerald-200/75">Rumus: <b>Jumlah Pekerja × Jam Kerja/Hari × Upah/Jam</b></p>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div>
+              <label class="text-[10px] text-emerald-200/70 block mb-1">Pekerja</label>
+              <input id="tk-workers" type="number" min="0" oninput="previewTK()" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white text-center" />
+            </div>
+            <div>
+              <label class="text-[10px] text-emerald-200/70 block mb-1">Jam/Hari</label>
+              <input id="tk-hours" type="number" min="0" step="0.5" oninput="previewTK()" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white text-center" />
+            </div>
+            <div>
+              <label class="text-[10px] text-emerald-200/70 block mb-1">Upah/Jam</label>
+              <input id="tk-rate" type="number" min="0" oninput="previewTK()" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white text-center" />
+            </div>
+          </div>
+          <div class="bg-[#09120f] rounded-xl p-2.5 flex justify-between items-center text-xs">
+            <span class="text-emerald-200/75">Total TK / Hari</span>
+            <b id="tk-daily-preview" class="text-amber-300 text-sm">Rp 160.000</b>
+          </div>
+          <div class="bg-[#09120f] rounded-xl p-2.5 flex justify-between items-center text-xs">
+            <span class="text-emerald-200/75">Alokasi TK / Porsi</span>
+            <b id="tk-unit-preview" class="text-emerald-300">Rp 2.000</b>
+          </div>
+          <button onclick="saveTK()" class="w-full py-2.5 rounded-xl gold-gradient text-[#0b1412] text-xs font-extrabold">Simpan Biaya Tenaga Kerja</button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+          <h3 class="text-xs font-bold text-amber-300">Pembagian 4 Aktivitas Tenaga Kerja</h3>
+          <div id="tk-activities-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- Sub 3: Overhead Pabrik (BOP) -->
+      <section id="acc-panel-bop" class="hidden space-y-3">
+        <div class="glass-card rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="flame" class="w-4 h-4"></i> 5 Komponen BOP Harian
+            </h2>
+            <span class="text-[10px] text-emerald-200/70">Biaya tidak langsung</span>
+          </div>
+          <div id="bop-items-list" class="space-y-2"></div>
+          <div class="bg-[#09120f] rounded-xl p-2.5 space-y-1 text-xs">
+            <div class="flex justify-between">
+              <span class="text-emerald-200/75">Total BOP / Hari</span>
+              <b id="bop-daily-preview" class="text-amber-300 text-sm">Rp 50.000</b>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-emerald-200/75">Alokasi BOP / Porsi</span>
+              <b id="bop-unit-preview" class="text-emerald-300">Rp 625</b>
+            </div>
+          </div>
+          <button onclick="saveBOP()" class="w-full py-2.5 rounded-xl gold-gradient text-[#0b1412] text-xs font-extrabold">Simpan Komponen BOP</button>
+        </div>
+      </section>
+
+      <!-- Sub 4: FIFO, Pemasok & Referensi -->
+      <section id="acc-panel-fifo" class="hidden space-y-3">
+        <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="truck" class="w-4 h-4"></i> Catatan Pembelian & Pemasok (FIFO)
+            </h2>
+            <button onclick="openSupplierModal()" class="px-2.5 py-1 rounded-lg gold-gradient text-[#0b1412] text-[10px] font-extrabold">+ Catat</button>
+          </div>
+          <p class="text-[10px] text-emerald-200/70">Urutkan dari tanggal masuk paling awal — gunakan batch paling lama terlebih dahulu (<b>First-In First-Out</b>).</p>
+          <div id="fifo-batch-list" class="space-y-2"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5 space-y-2 text-[10.5px] text-emerald-100/85 leading-relaxed">
+          <h3 class="text-xs font-bold text-amber-300">Ringkasan Solusi Pengendalian Biaya</h3>
+          <p><b>Bahan Baku (BB):</b> buat kartu resep & takaran baku, catat harga pemasok, cek stok harian, terapkan prinsip FIFO, dan bandingkan harga antar pemasok.</p>
+          <p><b>Tenaga Kerja (TK):</b> bagi tugas jelas (persiapan, produksi makanan, produksi minuman, pelayanan), buat daftar pesanan & SOP singkat agar cepat dan minim salah.</p>
+          <p><b>Overhead (BOP):</b> matikan kompor/mixer/alat listrik saat tak dipakai, rawat peralatan, kontrol kemasan & catat pengeluaran harian.</p>
+          <p class="pt-1 border-t border-emerald-800/60 text-[10px] text-emerald-200/65"><b>Referensi:</b> Mulyadi (2015). <i>Akuntansi Biaya (Edisi 5)</i>. Yogyakarta: UPP STIM YKPN • Dokumentasi Menu Kedai Sopikopi Baby CEO (2026).</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ TAB 3: STOK & INVENTORI ============ -->
+    <main id="tab-stok" class="hidden p-3.5 space-y-3">
+      <!-- KPI Stok -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="glass-card rounded-xl p-2.5">
+          <p class="text-[10px] text-emerald-200/70">Total Nilai Stok (HPP)</p>
+          <p id="stk-kpi-val" class="text-sm font-extrabold text-amber-300 mt-0.5">Rp 0</p>
+        </div>
+        <div class="glass-card rounded-xl p-2.5">
+          <p class="text-[10px] text-emerald-200/70">Status SKU</p>
+          <p id="stk-kpi-counts" class="text-[11px] font-bold text-white mt-1">0 Aman • 0 Tipis • 0 Habis</p>
+        </div>
+      </div>
+
+      <!-- Filter Status & Search -->
+      <div class="space-y-2">
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button data-sf="all" onclick="setStockFilter('all')" class="sf-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold">Semua</button>
+          <button data-sf="ok" onclick="setStockFilter('ok')" class="sf-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold">Aman</button>
+          <button data-sf="low" onclick="setStockFilter('low')" class="sf-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold">Menipis</button>
+          <button data-sf="out" onclick="setStockFilter('out')" class="sf-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold">Habis</button>
+          <button onclick="exportStockCSV()" class="shrink-0 ml-auto px-3 py-1.5 rounded-full text-[11px] font-bold bg-emeraldCard border border-amber-500/30 text-amber-300">CSV</button>
+        </div>
+      </div>
+
+      <!-- List Stok -->
+      <div id="stock-list" class="space-y-2"></div>
+
+      <!-- Log Pergerakan Stok -->
+      <div class="glass-card rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+            <i data-lucide="history" class="w-4 h-4"></i> Log Pergerakan Stok & Rusak
+          </h3>
+          <span id="stk-log-count" class="text-[10px] text-emerald-200/60">0 catatan</span>
+        </div>
+        <div id="stock-log-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+      </div>
+    </main>
+
+    <!-- ============ TAB 4: OWNER & LABA BERSIH ============ -->
+    <main id="tab-owner" class="hidden p-3.5 space-y-3">
+      <!-- Period Switch + TK/BOP Mode -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex bg-[#09120f] p-1 rounded-xl border border-emerald-900/70">
+          <button data-per="today" onclick="setOwnerPeriod('today')" class="per-btn px-2.5 py-1 rounded-lg text-[10.5px] font-bold">Hari Ini</button>
+          <button data-per="7d" onclick="setOwnerPeriod('7d')" class="per-btn px-2.5 py-1 rounded-lg text-[10.5px] font-bold">7 Hari</button>
+          <button data-per="all" onclick="setOwnerPeriod('all')" class="per-btn px-2.5 py-1 rounded-lg text-[10.5px] font-bold">Semua</button>
+        </div>
+        <select id="owner-cost-mode" onchange="changeCostMode()" class="bg-[#09120f] border border-emerald-800 rounded-xl px-2 py-1.5 text-[10px] font-semibold text-amber-300">
+          <option value="per_unit">Mode: TK+BOP/Porsi</option>
+          <option value="daily_fixed">Mode: TK+BOP Harian</option>
+        </select>
+      </div>
+
+      <!-- Hero Net Profit Card -->
+      <div class="gold-gradient text-[#0b1412] rounded-2xl p-4 shadow-xl space-y-1">
+        <div class="flex justify-between items-center">
+          <p class="text-[10.5px] font-extrabold uppercase tracking-wider opacity-80">Estimasi Laba Bersih</p>
+          <span id="own-net-margin" class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-[#0b1412]/15">0% margin</span>
+        </div>
+        <p id="own-net-profit" class="text-2xl font-extrabold tracking-tight">Rp 0</p>
+        <p id="own-net-note" class="text-[10.5px] font-semibold opacity-85">Setelah HPP (BB+TK+BOP), Operasional Lain, & Produk Terbuang</p>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="glass-card rounded-xl p-2.5">
+          <p class="text-[10px] text-emerald-200/70">Penjualan Bersih</p>
+          <p id="own-kpi-sales" class="text-sm font-extrabold text-white mt-0.5">Rp 0</p>
+        </div>
+        <div class="glass-card rounded-xl p-2.5">
+          <p class="text-[10px] text-emerald-200/70">Laba Kotor</p>
+          <p id="own-kpi-gross" class="text-sm font-extrabold text-emerald-300 mt-0.5">Rp 0</p>
+        </div>
+        <div class="glass-card rounded-xl p-2.5">
+          <p class="text-[10px] text-emerald-200/70">Transaksi / Item</p>
+          <p id="own-kpi-tx" class="text-xs font-extrabold text-amber-300 mt-1">0 nota • 0 porsi</p>
+        </div>
+        <div class="glass-card rounded-xl p-2.5">
+          <p class="text-[10px] text-emerald-200/70">Titik Impas (BEP)</p>
+          <p id="own-kpi-bep" class="text-xs font-extrabold text-cyan-300 mt-1">0 porsi/hari</p>
+        </div>
+      </div>
+
+      <!-- Laporan Laba Rugi Lengkap -->
+      <div class="glass-card rounded-2xl p-3.5 space-y-2 text-[11.5px]">
+        <h3 class="text-xs font-extrabold text-amber-300 flex items-center justify-between">
+          <span>Laporan Laba Rugi Lengkap</span>
+          <button onclick="exportReportCSV()" class="text-[10px] font-bold text-emerald-300 flex items-center gap-1">
+            <i data-lucide="download" class="w-3 h-3"></i> CSV
+          </button>
+        </h3>
+        <div id="own-pnl-rows" class="space-y-1.5 pt-1"></div>
+      </div>
+
+      <!-- Biaya Operasional Lainnya -->
+      <div class="glass-card rounded-2xl p-3.5 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-amber-300">Biaya Operasional Lain (Harian/Periode)</h3>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Sewa Tempat</label>
+            <input id="op-sewa" type="number" min="0" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white mt-0.5" />
+          </div>
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Promosi / Iklan</label>
+            <input id="op-promo" type="number" min="0" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white mt-0.5" />
+          </div>
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Administrasi / Internet</label>
+            <input id="op-admin" type="number" min="0" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white mt-0.5" />
+          </div>
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Pajak Usaha / Lainnya</label>
+            <input id="op-pajak" type="number" min="0" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white mt-0.5" />
+          </div>
+          <div class="col-span-2">
+            <label class="text-[10px] text-emerald-200/70">Tambahan Kerugian Tidak Terjual (Manual)</label>
+            <input id="op-waste-manual" type="number" min="0" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white mt-0.5" />
+          </div>
+        </div>
+        <button onclick="saveOpex()" class="w-full py-2 rounded-xl gold-gradient text-[#0b1412] font-extrabold text-xs">Simpan & Perbarui Laba Bersih</button>
+      </div>
+
+      <!-- Metode Pembayaran -->
+      <div class="glass-card rounded-2xl p-3.5 space-y-2">
+        <h3 class="text-xs font-extrabold text-amber-300">Ringkasan Metode Pembayaran</h3>
+        <div id="own-payment-breakdown" class="grid grid-cols-2 gap-2 text-[11px]"></div>
+      </div>
+
+      <!-- Top Produk Terlaris -->
+      <div class="glass-card rounded-2xl p-3.5 space-y-2">
+        <h3 class="text-xs font-extrabold text-amber-300">Produk Terlaris</h3>
+        <div id="own-top-products" class="space-y-2"></div>
+      </div>
+
+      <!-- Riwayat Transaksi -->
+      <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-amber-300">Riwayat Transaksi</h3>
+          <button onclick="exportTxCSV()" class="text-[10px] font-bold text-emerald-300 flex items-center gap-1">
+            <i data-lucide="download" class="w-3 h-3"></i> CSV
+          </button>
+        </div>
+        <div id="own-tx-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
+      </div>
+    </main>
+
+    <!-- Floating Cart Strip (Kasir only when cart has items) -->
+    <div id="floating-cart" class="hidden fixed bottom-[68px] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[456px] z-20">
+      <button onclick="openCartModal()" class="w-full gold-gradient text-[#0b1412] rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="float-qty" class="w-6 h-6 rounded-lg bg-[#0b1412] text-amber-300 text-xs font-extrabold flex items-center justify-center">0</span>
+          <span class="text-xs font-extrabold">Lihat Pesanan</span>
+        </div>
+        <span id="float-total" class="text-xs font-extrabold">Rp 0 →</span>
+      </button>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-[#0a1310]/95 backdrop-blur-md border-t border-amber-500/15 grid grid-cols-4 py-2 z-30">
+      <button data-tab="kasir" onclick="switchTab('kasir')" class="nav-btn flex flex-col items-center gap-0.5 text-[10px] font-bold">
+        <i data-lucide="store" class="w-5 h-5"></i><span>Kasir</span>
+      </button>
+      <button data-tab="akuntansi" onclick="switchTab('akuntansi')" class="nav-btn flex flex-col items-center gap-0.5 text-[10px] font-bold">
+        <i data-lucide="calculator" class="w-5 h-5"></i><span>Akuntansi</span>
+      </button>
+      <button data-tab="stok" onclick="switchTab('stok')" class="nav-btn flex flex-col items-center gap-0.5 text-[10px] font-bold">
+        <i data-lucide="boxes" class="w-5 h-5"></i><span>Stok</span>
+      </button>
+      <button data-tab="owner" onclick="switchTab('owner')" class="nav-btn flex flex-col items-center gap-0.5 text-[10px] font-bold">
+        <i data-lucide="trending-up" class="w-5 h-5"></i><span>Owner</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ============ MODAL: TAMBAH / EDIT MENU + KARTU RESEP ============ -->
+  <div id="product-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-[#0f1d19] border border-amber-500/25 rounded-2xl w-full max-w-[440px] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-emerald-800/70 flex justify-between items-center">
+        <h3 id="pm-title" class="text-sm font-extrabold text-amber-300">Tambah Menu Baru</h3>
+        <button onclick="closeProductModal()" class="text-emerald-200/70"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs flex-1">
+        <input type="hidden" id="pm-id" />
+
+        <!-- Photo Section -->
+        <div class="space-y-2">
+          <label class="text-[11px] font-bold text-amber-300 block">Foto Menu</label>
+          <div class="flex gap-2 items-center">
+            <div class="w-20 h-20 rounded-xl bg-[#09120f] border border-emerald-800 overflow-hidden flex items-center justify-center shrink-0">
+              <img id="pm-photo-preview" class="hidden w-full h-full object-cover" />
+              <i id="pm-photo-placeholder" data-lucide="image" class="w-6 h-6 text-emerald-700"></i>
+            </div>
+            <div class="flex-1 space-y-1.5">
+              <label class="block w-full text-center py-1.5 px-2 rounded-lg bg-emerald-900/70 border border-emerald-700 text-emerald-100 font-semibold cursor-pointer">
+                Upload Foto (Auto-Kompres)
+                <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
+              </label>
+              <div class="flex gap-1">
+                <input id="pm-photo-url" type="url" placeholder="Atau tempel URL foto..." onchange="applyPhotoUrl()" class="flex-1 bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1 text-[10.5px] text-white" />
+                <button onclick="clearPhoto()" class="px-2 py-1 rounded-lg bg-rose-900/60 text-rose-200 text-[10px]">Hapus</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Basic Fields -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="col-span-2">
+            <label class="text-[10px] text-emerald-200/70">Nama Menu *</label>
+            <input id="pm-name" type="text" placeholder="contoh: Pisang Goreng Coklat Keju" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-3 py-2 text-white mt-0.5" />
+          </div>
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Kategori</label>
+            <select id="pm-cat" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-2 text-white mt-0.5">
+              <option value="Makanan">Makanan</option>
+              <option value="Minuman">Minuman</option>
+              <option value="Tambahan">Menu Tambahan</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Harga Jual (Rp) *</label>
+            <input id="pm-price" type="number" min="0" oninput="refreshPmSummary()" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-3 py-2 text-white mt-0.5" />
+          </div>
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Stok Saat Ini</label>
+            <input id="pm-stock" type="number" min="0" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-3 py-2 text-white mt-0.5" />
+          </div>
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Batas Minimum Stok</label>
+            <input id="pm-minstock" type="number" min="0" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-3 py-2 text-white mt-0.5" />
+          </div>
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Varian / Catatan</label>
+            <input id="pm-note" type="text" placeholder="contoh: Coklat, Keju, Taro" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white mt-0.5" />
+          </div>
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Tanggal Batch FIFO</label>
+            <input id="pm-fifo" type="date" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white mt-0.5" />
+          </div>
+          <div class="col-span-2">
+            <label class="text-[10px] text-emerald-200/70">Pemasok Utama (opsional)</label>
+            <input id="pm-supplier" type="text" placeholder="contoh: Pasar Pagi / Toko Sembako" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2.5 py-1.5 text-white mt-0.5" />
+          </div>
+        </div>
+
+        <!-- Kartu Resep / BB -->
+        <div class="bg-[#09120f] border border-emerald-800/80 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-amber-300">Kartu Resep / Bahan Baku (BB)</span>
+            <button onclick="addRecipeRow()" class="px-2 py-1 rounded-md bg-emerald-800 text-amber-200 text-[10px] font-bold">+ Bahan</button>
+          </div>
+          <div id="pm-recipe-rows" class="space-y-1.5"></div>
+          <div class="pt-2 border-t border-emerald-900 space-y-1 text-[11px]">
+            <div class="flex justify-between"><span class="text-emerald-200/70">Total BB/Porsi</span><b id="pm-bb-total" class="text-amber-300">Rp 0</b></div>
+            <div class="flex justify-between"><span class="text-emerald-200/70">+ Alokasi TK & BOP</span><span id="pm-ov-total" class="text-emerald-200">Rp 2.625</span></div>
+            <div class="flex justify-between font-bold"><span>Total HPP/Porsi</span><span id="pm-hpp-total" class="text-rose-300">Rp 2.625</span></div>
+            <div class="flex justify-between font-bold"><span>Selisih / Porsi</span><span id="pm-margin-total" class="text-emerald-300">Rp 0</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="px-4 py-3 border-t border-emerald-800/70 flex gap-2">
+        <button id="pm-del-btn" onclick="deleteProduct()" class="hidden px-3 py-2.5 rounded-xl bg-rose-900/70 text-rose-200 text-xs font-bold">Hapus</button>
+        <button onclick="saveProduct()" class="flex-1 py-2.5 rounded-xl gold-gradient text-[#0b1412] text-xs font-extrabold">Simpan Menu & Resep</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: KERANJANG & CHECKOUT ============ -->
+  <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end justify-center">
+    <div class="bg-[#0f1d19] border-t border-amber-500/30 rounded-t-3xl w-full max-w-[480px] max-h-[92vh] flex flex-col">
+      <div class="px-4 py-3 border-b border-emerald-800/70 flex justify-between items-center">
+        <h3 class="text-sm font-extrabold text-amber-300">Keranjang & Pembayaran</h3>
+        <button onclick="closeCartModal()" class="text-emerald-200/70"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs flex-1">
+        <div id="cart-items" class="space-y-2"></div>
+
+        <!-- Pelanggan & Tipe Order -->
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-800/70">
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Nama Pelanggan</label>
+            <input id="co-cust-name" type="text" placeholder="Umum" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2.5 py-1.5 text-white mt-0.5" />
+          </div>
+          <div>
+            <label class="text-[10px] text-emerald-200/70">No. WA Pelanggan</label>
+            <input id="co-cust-wa" type="tel" placeholder="08..." class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2.5 py-1.5 text-white mt-0.5" />
+          </div>
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Tipe Order</label>
+            <select id="co-order-type" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white mt-0.5">
+              <option value="Dine-In">Dine-In (Makan di Tempat)</option>
+              <option value="Take Away">Take Away (Bungkus)</option>
+              <option value="Delivery">Delivery / Kurir</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Metode Bayar</label>
+            <select id="co-pay-method" onchange="onPayMethodChange()" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white mt-0.5">
+              <option value="Tunai">Tunai</option>
+              <option value="QRIS">QRIS</option>
+              <option value="Transfer">Transfer Bank</option>
+              <option value="E-Wallet">E-Wallet</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="text-[10px] text-emerald-200/70">Catatan Pesanan (opsional)</label>
+            <input id="co-note" type="text" placeholder="contoh: Topping keju, es sedikit..." class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2.5 py-1.5 text-white mt-0.5" />
+          </div>
+        </div>
+
+        <!-- Diskon, Pajak, Service, Pembulatan -->
+        <div class="bg-[#09120f] border border-emerald-800/70 rounded-xl p-3 space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-emerald-200/70">Diskon</label>
+              <div class="flex mt-0.5">
+                <input id="co-disc-val" type="number" min="0" value="0" oninput="recalcCart()" class="w-full bg-[#0d1815] border border-emerald-800 rounded-l-lg px-2 py-1 text-white" />
+                <select id="co-disc-type" onchange="recalcCart()" class="bg-emerald-900 border border-emerald-800 rounded-r-lg px-1.5 text-[10px] text-amber-300 font-bold">
+                  <option value="rp">Rp</option>
+                  <option value="pct">%</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="text-[10px] text-emerald-200/70">Pajak / PB1 (%)</label>
+              <input id="co-tax-pct" type="number" min="0" max="100" step="0.5" oninput="recalcCart()" class="w-full bg-[#0d1815] border border-emerald-800 rounded-lg px-2 py-1 text-white mt-0.5" />
+            </div>
+            <div>
+              <label class="text-[10px] text-emerald-200/70">Service Charge (%)</label>
+              <input id="co-svc-pct" type="number" min="0" max="100" step="0.5" oninput="recalcCart()" class="w-full bg-[#0d1815] border border-emerald-800 rounded-lg px-2 py-1 text-white mt-0.5" />
+            </div>
+            <div>
+              <label class="text-[10px] text-emerald-200/70">Pembulatan</label>
+              <select id="co-round" onchange="recalcCart()" class="w-full bg-[#0d1815] border border-emerald-800 rounded-lg px-2 py-1 text-white mt-0.5">
+                <option value="0">Tanpa</option>
+                <option value="100">Ke Rp 100</option>
+                <option value="500">Ke Rp 500</option>
+                <option value="1000">Ke Rp 1.000</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rincian Totals -->
+        <div class="bg-[#09120f] border border-amber-500/25 rounded-xl p-3 space-y-1 text-[11.5px]">
+          <div class="flex justify-between"><span class="text-emerald-200/70">Subtotal</span><span id="co-subtotal">Rp 0</span></div>
+          <div class="flex justify-between"><span class="text-emerald-200/70">Diskon</span><span id="co-disc-rp" class="text-rose-300">- Rp 0</span></div>
+          <div class="flex justify-between"><span class="text-emerald-200/70">Pajak</span><span id="co-tax-rp">Rp 0</span></div>
+          <div class="flex justify-between"><span class="text-emerald-200/70">Service</span><span id="co-svc-rp">Rp 0</span></div>
+          <div class="flex justify-between"><span class="text-emerald-200/70">Pembulatan</span><span id="co-round-rp">Rp 0</span></div>
+          <div class="flex justify-between pt-1.5 border-t border-emerald-800 font-extrabold text-sm">
+            <span class="text-white">TOTAL</span>
+            <span id="co-total" class="text-amber-300">Rp 0</span>
+          </div>
+        </div>
+
+        <!-- Bayar & Kembalian -->
+        <div class="space-y-2">
+          <div class="flex justify-between items-center">
+            <label class="text-[10.5px] font-bold text-emerald-200">Uang Diterima (Rp)</label>
+            <button onclick="setExactCash()" class="text-[10px] font-bold text-amber-300">Uang Pas</button>
+          </div>
+          <input id="co-pay-amount" type="number" min="0" oninput="updateChange()" placeholder="Masukkan nominal dibayar" class="w-full bg-[#09120f] border border-emerald-700 rounded-xl px-3 py-2 text-sm font-bold text-white" />
+          <div class="flex gap-1.5 flex-wrap" id="co-quick-cash">
+            <button onclick="addQuickCash(10000)" class="px-2.5 py-1 rounded-lg bg-emeraldCard border border-emerald-800 text-[10.5px] font-bold">+10k</button>
+            <button onclick="addQuickCash(20000)" class="px-2.5 py-1 rounded-lg bg-emeraldCard border border-emerald-800 text-[10.5px] font-bold">+20k</button>
+            <button onclick="addQuickCash(50000)" class="px-2.5 py-1 rounded-lg bg-emeraldCard border border-emerald-800 text-[10.5px] font-bold">+50k</button>
+            <button onclick="addQuickCash(100000)" class="px-2.5 py-1 rounded-lg bg-emeraldCard border border-emerald-800 text-[10.5px] font-bold">+100k</button>
+          </div>
+          <div class="flex justify-between items-center text-xs bg-emerald-950/70 rounded-xl px-3 py-2">
+            <span class="text-emerald-200">Kembalian</span>
+            <b id="co-change" class="text-emerald-300 text-sm">Rp 0</b>
+          </div>
+        </div>
+      </div>
+      <div class="px-4 py-3 border-t border-emerald-800/70">
+        <button onclick="completeTransaction()" class="w-full py-3 rounded-xl gold-gradient text-[#0b1412] text-xs font-extrabold shadow-lg">Proses Pembayaran & Cetak Struk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: STRUK & THERMAL PRINT ============ -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-[#0f1d19] border border-amber-500/30 rounded-2xl w-full max-w-[360px] max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-2.5 border-b border-emerald-800/70 flex justify-between items-center">
+        <h3 class="text-xs font-extrabold text-amber-300">Struk Pembayaran</h3>
+        <div class="flex items-center gap-1">
+          <button id="rcp-btn-58" onclick="setPaperSize(58)" class="px-2 py-0.5 rounded text-[10px] font-bold">58mm</button>
+          <button id="rcp-btn-80" onclick="setPaperSize(80)" class="px-2 py-0.5 rounded text-[10px] font-bold">80mm</button>
+          <button onclick="closeReceiptModal()" class="ml-1 text-emerald-200/70"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div class="p-3 overflow-y-auto flex-1 bg-zinc-900">
+        <div id="print-area" class="receipt-paper size-58 rounded-lg p-3 shadow mx-auto"></div>
+      </div>
+      <div class="p-3 space-y-2 border-t border-emerald-800/70">
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="printThermal()" class="py-2 rounded-xl gold-gradient text-[#0b1412] text-[11px] font-extrabold flex items-center justify-center gap-1">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Struk
+          </button>
+          <button onclick="sendWhatsAppReceipt()" class="py-2 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-center gap-1">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+          </button>
+          <button onclick="printRawBT()" class="py-2 rounded-xl bg-emeraldCard border border-emerald-700 text-amber-200 text-[10.5px] font-bold flex items-center justify-center gap-1">
+            <i data-lucide="bluetooth" class="w-3.5 h-3.5"></i> RawBT (HP)
+          </button>
+          <button onclick="copyEscPosText()" class="py-2 rounded-xl bg-emeraldCard border border-emerald-700 text-emerald-100 text-[10.5px] font-bold flex items-center justify-center gap-1">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin ESC/POS
+          </button>
+        </div>
+        <button onclick="closeReceiptModal()" class="w-full py-1.5 rounded-xl bg-white/10 text-white text-[11px] font-semibold">Selesai / Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: ADJUST STOK / CATAT TERBUANG ============ -->
+  <div id="stock-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-[#0f1d19] border border-amber-500/25 rounded-2xl w-full max-w-xs p-4 space-y-3 text-xs">
+      <div class="flex justify-between items-center">
+        <h3 id="sm-title" class="text-sm font-extrabold text-amber-300">Atur Stok</h3>
+        <button onclick="closeStockModal()" class="text-emerald-200/70"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p id="sm-name" class="font-bold text-white"></p>
+      <input type="hidden" id="sm-id" />
+      <select id="sm-type" onchange="toggleWasteReason()" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2.5 py-2 text-white">
+        <option value="RESTOCK">+ Restock (Tambah Stok)</option>
+        <option value="KOREKSI">± Koreksi Opname (Kurang)</option>
+        <option value="TERBUANG">− Tidak Terjual / Rusak / Terbuang</option>
+      </select>
+      <div>
+        <label class="text-[10px] text-emerald-200/70">Jumlah Porsi</label>
+        <input id="sm-qty" type="number" min="1" value="1" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2.5 py-2 text-white mt-0.5" />
+      </div>
+      <div id="sm-waste-wrap" class="hidden">
+        <label class="text-[10px] text-rose-300">Penyebab / Catatan Rugi</label>
+        <input id="sm-note" type="text" placeholder="contoh: Sisa akhir hari / basi / salah buat" class="w-full bg-[#09120f] border border-rose-800 rounded-lg px-2.5 py-2 text-white mt-0.5" />
+        <p class="text-[9.5px] text-rose-200/70 mt-1">Nilai BB × jumlah akan otomatis tercatat sebagai pengurang Laba Bersih di tab Owner.</p>
+      </div>
+      <div id="sm-general-note-wrap">
+        <label class="text-[10px] text-emerald-200/70">Catatan (opsional)</label>
+        <input id="sm-gen-note" type="text" placeholder="contoh: Beli pagi / opname sore" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2.5 py-2 text-white mt-0.5" />
+      </div>
+      <button onclick="saveStockMove()" class="w-full py-2.5 rounded-xl gold-gradient text-[#0b1412] font-extrabold">Simpan Perubahan Stok</button>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: CATAT PEMASOK / FIFO ============ -->
+  <div id="supplier-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-[#0f1d19] border border-amber-500/25 rounded-2xl w-full max-w-xs p-4 space-y-2.5 text-xs">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-extrabold text-amber-300">Catat Pembelian Bahan (FIFO)</h3>
+        <button onclick="closeSupplierModal()" class="text-emerald-200/70"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input id="sup-item" placeholder="Nama Bahan (cth: Pisang / Susu UHT)" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2.5 py-2 text-white" />
+      <input id="sup-vendor" placeholder="Nama Pemasok / Toko" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2.5 py-2 text-white" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="sup-qty" placeholder="Jumlah (cth: 5 kg)" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2.5 py-2 text-white" />
+        <input id="sup-price" type="number" min="0" placeholder="Total Harga (Rp)" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2.5 py-2 text-white" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[9.5px] text-emerald-200/65">Tgl Masuk</label>
+          <input id="sup-in" type="date" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white" />
+        </div>
+        <div>
+          <label class="text-[9.5px] text-emerald-200/65">Perkiraan Exp</label>
+          <input id="sup-exp" type="date" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white" />
+        </div>
+      </div>
+      <button onclick="saveSupplierBatch()" class="w-full py-2.5 rounded-xl gold-gradient text-[#0b1412] font-extrabold">Simpan Batch FIFO</button>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: PENGATURAN TOKO & BACKUP ============ -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-[#0f1d19] border border-amber-500/25 rounded-2xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-4 space-y-3 text-xs">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-extrabold text-amber-300">Pengaturan Toko & Backup Data</h3>
+        <button onclick="closeSettingsModal()" class="text-emerald-200/70"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-2">
+        <input id="set-store-name" placeholder="Nama Kedai / Usaha" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-3 py-2 text-white" />
+        <input id="set-store-addr" placeholder="Alamat / Info Struk" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-3 py-2 text-white" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="set-store-wa" placeholder="No. WA Toko" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-3 py-2 text-white" />
+          <input id="set-cashier" placeholder="Nama Kasir" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-3 py-2 text-white" />
+        </div>
+        <input id="set-footer" placeholder="Pesan Footer Struk" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-3 py-2 text-white" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Default Pajak (%)</label>
+            <input id="set-tax" type="number" min="0" step="0.5" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white mt-0.5" />
+          </div>
+          <div>
+            <label class="text-[10px] text-emerald-200/70">Default Kertas</label>
+            <select id="set-paper" class="w-full bg-[#09120f] border border-emerald-800 rounded-lg px-2 py-1.5 text-white mt-0.5">
+              <option value="58">58mm</option>
+              <option value="80">80mm</option>
+            </select>
+          </div>
+        </div>
+        <button onclick="saveStoreSettings()" class="w-full py-2.5 rounded-xl gold-gradient text-[#0b1412] font-extrabold">Simpan Pengaturan</button>
+      </div>
+      <div class="pt-2 border-t border-emerald-800/70 space-y-2">
+        <p class="text-[10.5px] font-bold text-amber-300">Backup & Restore (Gratis • Offline)</p>
+        <p class="text-[10px] text-emerald-200/65">Data disimpan di browser/HP ini (<code>localStorage</code>). Rutin unduh backup agar aman saat ganti HP atau hapus cache.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="downloadBackup()" class="py-2 rounded-xl bg-emerald-900/70 border border-emerald-700 text-emerald-100 font-bold">Unduh Backup JSON</button>
+          <label class="py-2 rounded-xl bg-emerald-900/70 border border-amber-500/40 text-amber-200 font-bold text-center cursor-pointer">
+            Restore JSON
+            <input type="file" accept="application/json" onchange="restoreBackup(event)" class="hidden" />
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="resetTransactions()" class="py-2 rounded-xl border border-rose-800/80 text-rose-300 font-bold">Hapus Transaksi</button>
+          <button onclick="resetFactory()" class="py-2 rounded-xl bg-rose-950/70 border border-rose-800 text-rose-200 font-bold">Reset ke Awal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[100] bg-amber-300 text-[#0b1412] px-4 py-2 rounded-full text-xs font-extrabold shadow-2xl whitespace-nowrap"></div>
+
+  <script>
+    const STORAGE_KEY = 'sopikopi_babyceo_v2';
+    const localDateKey = (offsetDays = 0) => {
+      const dt = new Date(Date.now() + offsetDays * 86400000);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
+    const todayISO = () => localDateKey(0);
+    const fmt = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+
+    function buildDefaultState() {
+      const d = todayISO();
+      return {
+        store: {
+          name: 'Kedai Sopikopi Baby CEO',
+          address: 'Menu Pisang Krispy & Minuman Kekinian',
+          wa: '',
+          cashier: 'Owner / Kasir',
+          footer: 'Terima kasih atas kunjungannya!',
+          defaultTax: 0,
+          paperSize: 58
+        },
+        accounting: {
+          targetDaily: 80,
+          costMode: 'per_unit',
+          tk: {
+            workers: 2,
+            hours: 8,
+            rate: 10000,
+            activities: [
+              { name: 'Persiapan', task: 'Memotong pisang, menakar bubuk, menyiapkan topping & bahan makanan', pct: 20 },
+              { name: 'Produksi Makanan', task: 'Menggoreng pisang, membuat lenggang, pempek, & mie campur', pct: 30 },
+              { name: 'Produksi Minuman', task: 'Meracik creamy latte, teh, kopi, squash, yakult, & mix', pct: 30 },
+              { name: 'Pelayanan & Pengemasan', task: 'Menerima pesanan, mengemas pesanan, & menjaga kebersihan', pct: 20 }
+            ]
+          },
+          bop: [
+            { id: 'gas', name: 'Gas / Energi Memasak', desc: 'Gas untuk menggoreng pisang & memasak makanan', amount: 15000 },
+            { id: 'listrik', name: 'Listrik', desc: 'Lampu, mixer, kulkas, cup sealer', amount: 12000 },
+            { id: 'air', name: 'Air & Kebersihan', desc: 'Air, sabun pencuci, tisu, perlengkapan kebersihan', amount: 5000 },
+            { id: 'susut', name: 'Penyusutan Peralatan', desc: 'Mixer, kompor, wajan, kulkas, alat lainnya', amount: 8000 },
+            { id: 'penolong', name: 'Bahan Penolong', desc: 'Sarung tangan, plastik, tisu, perlengkapan kecil produksi', amount: 10000 }
+          ],
+          opex: { sewa: 0, promo: 0, admin: 0, pajak: 0, wasteManual: 0 }
+        },
+        products: [
+          {
+            id: 1, name: 'Pisang Goreng Wijen Ori', cat: 'Makanan', price: 10000, stock: 30, minStock: 8,
+            note: 'Pisang krispy wijen original', supplier: 'Pasar Lokal', fifoDate: d, photo: '',
+            source: 'Tabel 2.2 Dokumen',
+            recipe: [
+              { name: 'Pisang', qty: '1 porsi', cost: 2500 },
+              { name: 'Adonan (tepung, wijen, vanili, mentega)', qty: '1 porsi', cost: 2000 },
+              { name: 'Minyak goreng', qty: 'Alokasi', cost: 1000 }
+            ]
+          },
+          {
+            id: 2, name: 'Pisang Goreng Wijen Topping', cat: 'Makanan', price: 15000, stock: 25, minStock: 6,
+            note: 'Coklat / Keju / Stroberi / Greentea / Tiramisu / Taro', supplier: 'Toko Bahan Kue', fifoDate: d, photo: '',
+            source: 'Tabel 2.2 Dokumen',
+            recipe: [
+              { name: 'Pisang dan adonan', qty: '1 porsi', cost: 4500 },
+              { name: 'Topping (glaze/keju/gula)', qty: '1 porsi', cost: 1500 },
+              { name: 'Minyak goreng', qty: 'Alokasi', cost: 1000 }
+            ]
+          },
+          {
+            id: 3, name: 'Pempek', cat: 'Makanan', price: 12000, stock: 20, minStock: 5,
+            note: 'Pempek + cuka', supplier: 'Supplier Ikan', fifoDate: d, photo: '',
+            source: 'Estimasi (Dokumen)',
+            recipe: [
+              { name: 'Ikan', qty: 'Estimasi', cost: 2500 },
+              { name: 'Tepung tapioka', qty: 'Estimasi', cost: 1000 },
+              { name: 'Telur', qty: 'Estimasi', cost: 1500 },
+              { name: 'Perisa, cuka, minyak', qty: 'Estimasi', cost: 500 }
+            ]
+          },
+          {
+            id: 4, name: 'Lenggang Telur Biasa', cat: 'Makanan', price: 15000, stock: 15, minStock: 4,
+            note: 'Lenggang panggang/goreng telur biasa', supplier: 'Pasar Lokal', fifoDate: d, photo: '',
+            source: 'Estimasi (Dokumen)',
+            recipe: [
+              { name: 'Pempek dasar', qty: 'Estimasi', cost: 3500 },
+              { name: 'Telur biasa', qty: '1 butir', cost: 2000 },
+              { name: 'Bihun & timun', qty: 'Estimasi', cost: 1000 },
+              { name: 'Cuka & minyak', qty: 'Estimasi', cost: 500 }
+            ]
+          },
+          {
+            id: 5, name: 'Lenggang Telur Omega', cat: 'Makanan', price: 18000, stock: 12, minStock: 4,
+            note: 'Lenggang pakai telur omega', supplier: 'Pasar Lokal', fifoDate: d, photo: '',
+            source: 'Estimasi (Dokumen)',
+            recipe: [
+              { name: 'Pempek dasar', qty: 'Estimasi', cost: 3500 },
+              { name: 'Telur omega', qty: '1 butir', cost: 3500 },
+              { name: 'Bihun & timun', qty: 'Estimasi', cost: 1000 },
+              { name: 'Cuka & minyak', qty: 'Estimasi', cost: 500 }
+            ]
+          },
+          {
+            id: 6, name: 'Mie Campur', cat: 'Makanan', price: 15000, stock: 20, minStock: 5,
+            note: 'Mie instan + telur + sosis + sayur', supplier: 'Toko Sembako', fifoDate: d, photo: '',
+            source: 'Estimasi (Dokumen)',
+            recipe: [
+              { name: 'Mie instan', qty: '1 bks', cost: 3500 },
+              { name: 'Telur', qty: '1 butir', cost: 2000 },
+              { name: 'Sosis', qty: '1 btr', cost: 2000 },
+              { name: 'Sayur & bumbu', qty: 'Alokasi', cost: 1000 }
+            ]
+          },
+          {
+            id: 7, name: 'Creamy Latte', cat: 'Minuman', price: 12000, stock: 35, minStock: 8,
+            note: 'Matcha / Taro / Stroberi / Milo / Pistachio / Mangga / Thai Tea', supplier: 'Toko Bahan Minuman', fifoDate: d, photo: '',
+            source: 'Tabel 2.2 Dokumen',
+            recipe: [
+              { name: 'Susu (UHT/SKM)', qty: '1 cup', cost: 2500 },
+              { name: 'Bubuk rasa', qty: '1 cup', cost: 1500 },
+              { name: 'Gula', qty: '1 cup', cost: 300 },
+              { name: 'Air & es batu', qty: '1 cup', cost: 400 },
+              { name: 'Cup & sedotan', qty: '1 set', cost: 800 }
+            ]
+          },
+          {
+            id: 8, name: 'Mix Creamy / Mix Amy', cat: 'Minuman', price: 15000, stock: 25, minStock: 6,
+            note: 'Paduan susu UHT, SKM, krimer & bubuk mix', supplier: 'Toko Bahan Minuman', fifoDate: d, photo: '',
+            source: 'Estimasi (Dokumen)',
+            recipe: [
+              { name: 'Susu UHT & SKM', qty: '1 cup', cost: 3000 },
+              { name: 'Bubuk mix & krimer', qty: '1 cup', cost: 2000 },
+              { name: 'Gula', qty: '1 cup', cost: 300 },
+              { name: 'Air & es batu', qty: '1 cup', cost: 400 },
+              { name: 'Cup & sedotan', qty: '1 set', cost: 800 }
+            ]
+          },
+          {
+            id: 9, name: 'Coffee', cat: 'Minuman', price: 12000, stock: 35, minStock: 8,
+            note: 'Kopi susu / creamy coffee', supplier: 'Toko Bahan Minuman', fifoDate: d, photo: '',
+            source: 'Tabel 2.2 Dokumen',
+            recipe: [
+              { name: 'Kopi', qty: '1 cup', cost: 1500 },
+              { name: 'Susu', qty: '1 cup', cost: 2500 },
+              { name: 'Gula', qty: '1 cup', cost: 300 },
+              { name: 'Es batu', qty: '1 cup', cost: 200 },
+              { name: 'Cup & sedotan', qty: '1 set', cost: 800 }
+            ]
+          },
+          {
+            id: 10, name: 'Ice (Varian Biasa)', cat: 'Minuman', price: 7000, stock: 40, minStock: 10,
+            note: 'Margin tipis! Kontrol takaran sirup & es', supplier: 'Toko Bahan Minuman', fifoDate: d, photo: '',
+            source: 'Estimasi (Catatan Rp 7.000)',
+            recipe: [
+              { name: 'Bubuk / sirup rasa', qty: '1 cup', cost: 1200 },
+              { name: 'SKM / gula', qty: '1 cup', cost: 600 },
+              { name: 'Air & es batu', qty: '1 cup', cost: 400 },
+              { name: 'Cup & sedotan', qty: '1 set', cost: 800 }
+            ]
+          },
+          {
+            id: 11, name: 'Varian Teh', cat: 'Minuman', price: 7000, stock: 40, minStock: 10,
+            note: 'Es teh / teh rasa / teh susu', supplier: 'Toko Bahan Minuman', fifoDate: d, photo: '',
+            source: 'Estimasi (Dokumen)',
+            recipe: [
+              { name: 'Teh', qty: '1 cup', cost: 700 },
+              { name: 'Simple sirup / gula', qty: '1 cup', cost: 500 },
+              { name: 'Sirup rasa / SKM', qty: '1 cup', cost: 800 },
+              { name: 'Air & es', qty: '1 cup', cost: 300 },
+              { name: 'Cup & sedotan', qty: '1 set', cost: 800 }
+            ]
+          },
+          {
+            id: 12, name: 'Squash', cat: 'Minuman', price: 12000, stock: 30, minStock: 6,
+            note: 'Sirup rasa + soda Sprite', supplier: 'Toko Bahan Minuman', fifoDate: d, photo: '',
+            source: 'Estimasi (Dokumen)',
+            recipe: [
+              { name: 'Sirup rasa', qty: '1 cup', cost: 1700 },
+              { name: 'Sprite', qty: '1 cup', cost: 1500 },
+              { name: 'Simple sirup', qty: '1 cup', cost: 500 },
+              { name: 'Es batu', qty: '1 cup', cost: 300 },
+              { name: 'Cup & sedotan', qty: '1 set', cost: 800 }
+            ]
+          },
+          {
+            id: 13, name: 'Yakult Series', cat: 'Minuman', price: 15000, stock: 25, minStock: 6,
+            note: 'Yakult + sirup rasa segar', supplier: 'Toko Bahan Minuman', fifoDate: d, photo: '',
+            source: 'Estimasi (Dokumen)',
+            recipe: [
+              { name: 'Sirup rasa', qty: '1 cup', cost: 1700 },
+              { name: 'Simple sirup', qty: '1 cup', cost: 500 },
+              { name: 'Yakult', qty: '1 botol', cost: 2500 },
+              { name: 'Es batu', qty: '1 cup', cost: 200 },
+              { name: 'Cup & sedotan', qty: '1 set', cost: 800 }
+            ]
+          },
+          {
+            id: 14, name: 'Mix (Squash + Yakult)', cat: 'Minuman', price: 15000, stock: 25, minStock: 6,
+            note: 'Sirup + Sprite + Yakult', supplier: 'Toko Bahan Minuman', fifoDate: d, photo: '',
+            source: 'Tabel 2.2 Dokumen',
+            recipe: [
+              { name: 'Sirup rasa', qty: '1 cup', cost: 1700 },
+              { name: 'Sprite', qty: '1 cup', cost: 1000 },
+              { name: 'Es batu', qty: '1 cup', cost: 200 },
+              { name: 'Yakult', qty: '1 botol', cost: 2500 },
+              { name: 'Cup & sedotan', qty: '1 set', cost: 800 }
+            ]
+          },
+          {
+            id: 15, name: 'Sosis Goreng', cat: 'Tambahan', price: 10000, stock: 20, minStock: 5,
+            note: 'Menu tambahan dari tabel awal', supplier: 'Toko Frozen Food', fifoDate: d, photo: '',
+            source: 'Tambahan Awal',
+            recipe: [
+              { name: 'Sosis', qty: '1 porsi', cost: 3500 },
+              { name: 'Minyak goreng', qty: 'Alokasi', cost: 500 },
+              { name: 'Saos', qty: 'Alokasi', cost: 500 }
+            ]
+          },
+          {
+            id: 16, name: 'Kentang Goreng', cat: 'Tambahan', price: 12000, stock: 20, minStock: 5,
+            note: 'Menu tambahan dari tabel awal', supplier: 'Toko Frozen Food', fifoDate: d, photo: '',
+            source: 'Tambahan Awal',
+            recipe: [
+              { name: 'Kentang', qty: '1 porsi', cost: 4000 },
+              { name: 'Parsley & bumbu', qty: 'Alokasi', cost: 500 },
+              { name: 'Minyak goreng', qty: 'Alokasi', cost: 700 }
+            ]
+          },
+          {
+            id: 17, name: 'Susu Gula Aren', cat: 'Tambahan', price: 12000, stock: 25, minStock: 6,
+            note: 'Menu tambahan dari tabel awal', supplier: 'Toko Bahan Minuman', fifoDate: d, photo: '',
+            source: 'Tambahan Awal',
+            recipe: [
+              { name: 'Susu UHT', qty: '1 cup', cost: 2500 },
+              { name: 'Gula aren', qty: '1 cup', cost: 1000 },
+              { name: 'Krimer', qty: '1 cup', cost: 700 },
+              { name: 'Es batu', qty: '1 cup', cost: 300 },
+              { name: 'Cup & sedotan', qty: '1 set', cost: 800 }
+            ]
+          },
+          {
+            id: 18, name: 'Wedang Uwuh', cat: 'Tambahan', price: 10000, stock: 20, minStock: 5,
+            note: 'Menu tambahan dari tabel awal', supplier: 'Toko Herbal', fifoDate: d, photo: '',
+            source: 'Tambahan Awal',
+            recipe: [
+              { name: 'Rempah wedang uwuh', qty: '1 pack', cost: 2500 },
+              { name: 'Gula batu', qty: '1 porsi', cost: 500 },
+              { name: 'Air panas', qty: '1 cup', cost: 200 },
+              { name: 'Cup & sedotan/sendok', qty: '1 set', cost: 800 }
+            ]
+          }
+        ],
+        supplierBatches: [
+          { id: 1, item: 'Pisang & Adonan', vendor: 'Pasar Lokal', qty: '1 paket harian', price: 135000, dateIn: d, exp: '' },
+          { id: 2, item: 'Susu UHT & Bubuk Rasa', vendor: 'Toko Bahan Minuman', qty: '3L + 1 pack', price: 70000, dateIn: d, exp: '' }
+        ],
+        stockLogs: [],
+        wasteRecords: [],
+        transactions: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return buildDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = buildDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          store: { ...def.store, ...(parsed.store || {}) },
+          accounting: {
+            ...def.accounting,
+            ...(parsed.accounting || {}),
+            tk: { ...def.accounting.tk, ...((parsed.accounting && parsed.accounting.tk) || {}) },
+            opex: { ...def.accounting.opex, ...((parsed.accounting && parsed.accounting.opex) || {}) },
+            bop: (parsed.accounting && Array.isArray(parsed.accounting.bop) && parsed.accounting.bop.length)
+              ? parsed.accounting.bop : def.accounting.bop
+          },
+          products: Array.isArray(parsed.products) ? parsed.products : def.products,
+          supplierBatches: Array.isArray(parsed.supplierBatches) ? parsed.supplierBatches : def.supplierBatches,
+          stockLogs: Array.isArray(parsed.stockLogs) ? parsed.stockLogs : [],
+          wasteRecords: Array.isArray(parsed.wasteRecords) ? parsed.wasteRecords : [],
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+        };
+      } catch (e) {
+        return buildDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let activeTab = 'kasir';
+    let currentCat = 'Semua';
+    let accSub = 'gabung';
+    let stockFilter = 'all';
+    let ownerPeriod = 'today';
+    let cart = [];
+    let activeReceiptTx = null;
+    let tempPhoto = '';
+    let tempRecipe = [];
+    let toastTimer = null;
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Penyimpanan penuh! Hapus foto besar atau backup data.');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.innerText = msg;
+      el.classList.remove('hidden');
+      el.classList.add('toast-enter');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // ---- COST CALCULATIONS ----
+    function getProductBB(p) {
+      if (Array.isArray(p.recipe) && p.recipe.length > 0) {
+        return p.recipe.reduce((s, r) => s + (Number(r.cost) || 0), 0);
+      }
+      return Number(p.bb) || 0;
+    }
+
+    function getTKDaily() {
+      const tk = state.accounting.tk;
+      return (Number(tk.workers) || 0) * (Number(tk.hours) || 0) * (Number(tk.rate) || 0);
+    }
+
+    function getBOPDaily() {
+      return state.accounting.bop.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+    }
+
+    function getOverheadPerUnit() {
+      const target = Math.max(1, Number(state.accounting.targetDaily) || 80);
+      const tkUnit = getTKDaily() / target;
+      const bopUnit = getBOPDaily() / target;
+      return { tkUnit, bopUnit, total: tkUnit + bopUnit, target };
+    }
+
+    // ---- NAVIGATION ----
+    function switchTab(tab) {
+      activeTab = tab;
+      ['kasir', 'akuntansi', 'stok', 'owner'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isOn = btn.dataset.tab === tab;
+        btn.classList.toggle('text-amber-300', isOn);
+        btn.classList.toggle('text-emerald-200/55', !isOn);
+      });
+      document.getElementById('floating-cart').classList.toggle('hidden', !(tab === 'kasir' && cart.length > 0));
+      renderAll();
+    }
+
+    function setCategory(cat) {
+      currentCat = cat;
+      renderMenu();
+    }
+
+    function clearPosSearch() {
+      document.getElementById('pos-search').value = '';
+      renderMenu();
+    }
+
+    function setAccSub(sub) {
+      accSub = sub;
+      ['gabung', 'tk', 'bop', 'fifo'].forEach(s => {
+        document.getElementById('acc-panel-' + s).classList.toggle('hidden', s !== sub);
+      });
+      document.querySelectorAll('.acc-sub-btn').forEach(btn => {
+        const on = btn.dataset.sub === sub;
+        btn.className = on
+          ? 'acc-sub-btn py-1.5 rounded-lg text-[10.5px] font-bold gold-gradient text-[#0b1412]'
+          : 'acc-sub-btn py-1.5 rounded-lg text-[10.5px] font-bold text-emerald-200/65';
+      });
+      renderAkuntansi();
+    }
+
+    function setStockFilter(sf) {
+      stockFilter = sf;
+      renderStok();
+    }
+
+    function setOwnerPeriod(p) {
+      ownerPeriod = p;
+      renderOwner();
+    }
+
+    function changeCostMode() {
+      state.accounting.costMode = document.getElementById('owner-cost-mode').value;
+      persist();
+      renderOwner();
+    }
+
+    // ---- RENDER HEADER ----
+    function renderHeader() {
+      document.getElementById('hdr-store-name').innerText = (state.store.name || 'KEDAI SOPIKOPI BABY CEO').toUpperCase();
+      document.getElementById('hdr-subtitle').innerText = 'POS & Akuntansi Biaya • ' + (state.store.cashier || 'Kasir');
+    }
+
+    // ---- RENDER KASIR (POS) ----
+    function renderMenu() {
+      // Update category pills
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        const on = b.dataset.cat === currentCat;
+        b.className = on
+          ? 'cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold gold-gradient text-[#0b1412]'
+          : 'cat-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-emeraldCard border border-emerald-800/70 text-emerald-100/80';
+      });
+
+      const q = (document.getElementById('pos-search').value || '').trim().toLowerCase();
+      document.getElementById('pos-search-clear').classList.toggle('hidden', !q);
+
+      // Mini KPIs
+      const todayTx = state.transactions.filter(t => t.dateKey === todayISO() && !t.voided);
+      const todayOmzet = todayTx.reduce((s, t) => s + t.total, 0);
+      const lowCount = state.products.filter(p => p.stock <= p.minStock).length;
+      document.getElementById('pos-mini-omzet').innerText = fmt(todayOmzet);
+      document.getElementById('pos-mini-tx').innerText = todayTx.length + ' Nota';
+      document.getElementById('pos-mini-low').innerText = lowCount + ' Item';
+
+      const items = state.products.filter(p => {
+        const catOk = currentCat === 'Semua' || p.cat === currentCat;
+        const qOk = !q || p.name.toLowerCase().includes(q) || (p.note || '').toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      const grid = document.getElementById('menu-grid');
+      document.getElementById('menu-empty').classList.toggle('hidden', items.length > 0);
+      const ov = getOverheadPerUnit();
+
+      grid.innerHTML = items.map(p => {
+        const bb = getProductBB(p);
+        const hpp = bb + ov.total;
+        const margin = p.price - hpp;
+        const inCart = cart.find(c => c.id === p.id);
+        const out = p.stock <= 0;
+        const low = p.stock > 0 && p.stock <= p.minStock;
+        return `
+          <div class="glass-card card-hover rounded-2xl overflow-hidden flex flex-col ${out ? 'opacity-65' : ''}">
+            <div class="relative h-24 bg-[#09120f] flex items-center justify-center overflow-hidden">
+              ${p.photo
+                ? `<img src="${p.photo}" alt="${esc(p.name)}" class="w-full h-full object-cover" />`
+                : `<div class="flex flex-col items-center gap-1 text-emerald-700">
+                     <i data-lucide="${p.cat === 'Minuman' ? 'cup-soda' : 'utensils'}" class="w-6 h-6"></i>
+                     <span class="text-[9px] text-emerald-200/35 uppercase font-semibold">${esc(p.cat)}</span>
+                   </div>`
+              }
+              <button onclick="openProductModal(${p.id})" class="absolute top-1.5 right-1.5 p-1.5 rounded-lg bg-black/65 text-amber-300 backdrop-blur" title="Edit Menu & Resep">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+              </button>
+              <span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold ${out ? 'bg-rose-900/95 text-rose-100' : low ? 'bg-amber-700/95 text-amber-100' : 'bg-emerald-950/90 text-emerald-200 border border-emerald-700/60'}">
+                ${out ? 'Habis' : 'Stok ' + p.stock}
+              </span>
+              ${inCart ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-extrabold gold-gradient text-[#0b1412]">×${inCart.qty}</span>` : ''}
+            </div>
+            <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
+              <div>
+                <h3 class="text-[11.5px] font-bold text-white leading-snug line-clamp-2">${esc(p.name)}</h3>
+                <p class="text-[9.5px] text-emerald-200/55 truncate mt-0.5">${esc(p.note || p.cat)}</p>
+                <div class="flex items-baseline justify-between mt-1">
+                  <span class="text-xs font-extrabold text-amber-300">${fmt(p.price)}</span>
+                  <span class="text-[9px] ${margin < 2000 ? 'text-rose-300' : 'text-emerald-300/80'}">+${Math.round(margin / 100) / 10}k</span>
+                </div>
+              </div>
+              <button onclick="addToCart(${p.id})" ${out ? 'disabled' : ''} class="w-full py-1.5 rounded-xl text-[10.5px] font-extrabold ${out ? 'bg-zinc-800 text-zinc-400' : 'gold-gradient text-[#0b1412] shadow'}">
+                ${out ? 'Stok Habis' : '+ Tambah'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // ---- RENDER AKUNTANSI BIAYA ----
+    function renderAkuntansi() {
+      const ov = getOverheadPerUnit();
+      const tkDaily = getTKDaily();
+      const bopDaily = getBOPDaily();
+
+      document.getElementById('acc-target-badge').innerText = ov.target + ' porsi/hr';
+      document.getElementById('acc-tk-unit').innerText = fmt(ov.tkUnit);
+      document.getElementById('acc-bop-unit').innerText = fmt(ov.bopUnit);
+      document.getElementById('acc-ov-unit').innerText = fmt(ov.total);
+      document.getElementById('inp-target-daily').value = ov.target;
+
+      // Sub 1: Gabung list
+      const thinMenus = [];
+      document.getElementById('acc-menu-list').innerHTML = state.products.map(p => {
+        const bb = getProductBB(p);
+        const hpp = bb + ov.total;
+        const selisih = p.price - hpp;
+        const pct = p.price > 0 ? Math.round((selisih / p.price) * 100) : 0;
+        if (pct < 25) thinMenus.push(`${p.name} (${pct}%)`);
+        const isWarn = pct < 25;
+        return `
+          <div class="glass-card rounded-xl p-3 space-y-1.5 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-white truncate">${esc(p.name)}</p>
+                <p class="text-[9.5px] text-emerald-200/60">${esc(p.cat)} • ${esc(p.source || 'Custom')} • ${(p.recipe || []).length} bahan</p>
+              </div>
+              <button onclick="openProductModal(${p.id})" class="px-2 py-1 rounded-lg bg-emerald-900/70 text-amber-300 text-[10px] font-bold shrink-0">Edit Resep</button>
+            </div>
+            <div class="grid grid-cols-4 gap-1 text-center text-[10px] pt-1">
+              <div class="bg-[#09120f] rounded-lg p-1.5"><span class="text-emerald-200/55 block">BB</span><b>${fmt(bb)}</b></div>
+              <div class="bg-[#09120f] rounded-lg p-1.5"><span class="text-emerald-200/55 block">TK+BOP</span><b>${fmt(ov.total)}</b></div>
+              <div class="bg-[#09120f] rounded-lg p-1.5"><span class="text-emerald-200/55 block">HPP</span><b class="text-rose-300">${fmt(hpp)}</b></div>
+              <div class="bg-[#09120f] rounded-lg p-1.5"><span class="text-emerald-200/55 block">Jual</span><b class="text-amber-300">${fmt(p.price)}</b></div>
+            </div>
+            <div class="flex items-center justify-between pt-1 text-[10.5px]">
+              <span class="text-emerald-200/75">Selisih sblm biaya lain:</span>
+              <span class="font-extrabold ${isWarn ? 'text-amber-300' : 'text-emerald-300'}">${fmt(selisih)} (${pct}%) ${isWarn ? '⚠ tipis' : ''}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const warnBox = document.getElementById('acc-thin-warning');
+      if (thinMenus.length > 0) {
+        warnBox.classList.remove('hidden');
+        document.getElementById('acc-thin-warning-text').innerHTML =
+          `<b>Perhatian Margin Tipis (&lt;25%):</b> ${esc(thinMenus.join(', '))}. Kontrol takaran bahan, topping & kemasan agar tetap menguntungkan.`;
+      } else {
+        warnBox.classList.add('hidden');
+      }
+
+      // Sub 2: TK
+      document.getElementById('tk-workers').value = state.accounting.tk.workers;
+      document.getElementById('tk-hours').value = state.accounting.tk.hours;
+      document.getElementById('tk-rate').value = state.accounting.tk.rate;
+      previewTK();
+      document.getElementById('tk-activities-list').innerHTML = state.accounting.tk.activities.map((a, i) => `
+        <div class="bg-[#09120f] border border-emerald-900 rounded-xl p-2.5 text-[11px]">
+          <div class="flex justify-between items-center">
+            <b class="text-amber-200">${i + 1}. ${esc(a.name)}</b>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 font-bold">Jam kerja × upah</span>
+          </div>
+          <p class="text-[10px] text-emerald-200/70 mt-1">${esc(a.task)}</p>
+        </div>
+      `).join('');
+
+      // Sub 3: BOP
+      document.getElementById('bop-items-list').innerHTML = state.accounting.bop.map((b, i) => `
+        <div class="bg-[#09120f] border border-emerald-900 rounded-xl p-2.5 space-y-1">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <p class="text-[11px] font-bold text-white">${esc(b.name)}</p>
+              <p class="text-[9.5px] text-emerald-200/60">${esc(b.desc)}</p>
+            </div>
+            <input type="number" min="0" data-bop-idx="${i}" value="${Number(b.amount) || 0}" oninput="previewBOP()" class="bop-inp w-28 bg-[#0d1815] border border-emerald-700 rounded-lg px-2 py-1 text-right text-xs font-bold text-amber-300 shrink-0" />
+          </div>
+        </div>
+      `).join('');
+      previewBOP();
+
+      // Sub 4: FIFO Batches
+      const batches = [...state.supplierBatches].sort((a, b) => (a.dateIn || '').localeCompare(b.dateIn || ''));
+      document.getElementById('fifo-batch-list').innerHTML = batches.length
+        ? batches.map((b, idx) => `
+            <div class="bg-[#09120f] border border-emerald-900 rounded-xl p-2.5 flex justify-between items-start gap-2 text-[10.5px]">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  ${idx === 0 ? '<span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[9px] font-bold">PAKAI DULU</span>' : ''}
+                  <b class="text-white">${esc(b.item)}</b>
+                </div>
+                <p class="text-emerald-200/70 mt-0.5">${esc(b.vendor)} • ${esc(b.qty)} • ${fmt(b.price)}</p>
+                <p class="text-[9.5px] text-emerald-200/50">Masuk: ${esc(b.dateIn || '-')}${b.exp ? ' • Exp: ' + esc(b.exp) : ''}</p>
+              </div>
+              <button onclick="deleteSupplierBatch(${b.id})" class="text-rose-400/80 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          `).join('')
+        : '<p class="text-center text-[10.5px] text-emerald-200/55 py-3">Belum ada catatan pembelian pemasok.</p>';
+
+      // Ensure sub-tab highlight
+      document.querySelectorAll('.acc-sub-btn').forEach(btn => {
+        const on = btn.dataset.sub === accSub;
+        btn.className = on
+          ? 'acc-sub-btn py-1.5 rounded-lg text-[10.5px] font-bold gold-gradient text-[#0b1412]'
+          : 'acc-sub-btn py-1.5 rounded-lg text-[10.5px] font-bold text-emerald-200/65';
+      });
+      lucide.createIcons();
+    }
+
+    function saveTargetDaily() {
+      const val = Math.max(1, Number(document.getElementById('inp-target-daily').value) || 80);
+      state.accounting.targetDaily = val;
+      persist();
+      renderAll();
+      showToast(`Target harian diubah ke ${val} porsi`);
+    }
+
+    function previewTK() {
+      const w = Number(document.getElementById('tk-workers').value) || 0;
+      const h = Number(document.getElementById('tk-hours').value) || 0;
+      const r = Number(document.getElementById('tk-rate').value) || 0;
+      const total = w * h * r;
+      const target = Math.max(1, Number(state.accounting.targetDaily) || 80);
+      document.getElementById('tk-daily-preview').innerText = fmt(total);
+      document.getElementById('tk-unit-preview').innerText = fmt(total / target);
+    }
+
+    function saveTK() {
+      state.accounting.tk.workers = Number(document.getElementById('tk-workers').value) || 0;
+      state.accounting.tk.hours = Number(document.getElementById('tk-hours').value) || 0;
+      state.accounting.tk.rate = Number(document.getElementById('tk-rate').value) || 0;
+      persist();
+      renderAll();
+      showToast('Biaya Tenaga Kerja disimpan');
+    }
+
+    function previewBOP() {
+      let sum = 0;
+      document.querySelectorAll('.bop-inp').forEach(el => sum += Number(el.value) || 0);
+      const target = Math.max(1, Number(state.accounting.targetDaily) || 80);
+      document.getElementById('bop-daily-preview').innerText = fmt(sum);
+      document.getElementById('bop-unit-preview').innerText = fmt(sum / target);
+    }
+
+    function saveBOP() {
+      document.querySelectorAll('.bop-inp').forEach(el => {
+        const i = Number(el.dataset.bopIdx);
+        if (state.accounting.bop[i]) state.accounting.bop[i].amount = Number(el.value) || 0;
+      });
+      persist();
+      renderAll();
+      showToast('Komponen BOP disimpan');
+    }
+
+    // ---- SUPPLIER FIFO MODAL ----
+    function openSupplierModal() {
+      document.getElementById('sup-item').value = '';
+      document.getElementById('sup-vendor').value = '';
+      document.getElementById('sup-qty').value = '';
+      document.getElementById('sup-price').value = '';
+      document.getElementById('sup-in').value = todayISO();
+      document.getElementById('sup-exp').value = '';
+      document.getElementById('supplier-modal').classList.remove('hidden');
+    }
+    function closeSupplierModal() { document.getElementById('supplier-modal').classList.add('hidden'); }
+    function saveSupplierBatch() {
+      const item = document.getElementById('sup-item').value.trim();
+      if (!item) return showToast('Nama bahan wajib diisi');
+      state.supplierBatches.push({
+        id: Date.now(),
+        item,
+        vendor: document.getElementById('sup-vendor').value.trim() || '-',
+        qty: document.getElementById('sup-qty').value.trim() || '-',
+        price: Number(document.getElementById('sup-price').value) || 0,
+        dateIn: document.getElementById('sup-in').value || todayISO(),
+        exp: document.getElementById('sup-exp').value || ''
+      });
+      persist();
+      closeSupplierModal();
+      renderAkuntansi();
+      showToast('Batch FIFO ditambahkan');
+    }
+    function deleteSupplierBatch(id) {
+      if (!confirm('Hapus catatan pembelian ini?')) return;
+      state.supplierBatches = state.supplierBatches.filter(b => b.id !== id);
+      persist();
+      renderAkuntansi();
+    }
+
+    // ---- RENDER STOK & INVENTORI ----
+    function renderStok() {
+      document.querySelectorAll('.sf-btn').forEach(b => {
+        const on = b.dataset.sf === stockFilter;
+        b.className = on
+          ? 'sf-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold gold-gradient text-[#0b1412]'
+          : 'sf-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-emeraldCard border border-emerald-800/70 text-emerald-100/80';
+      });
+
+      const ov = getOverheadPerUnit();
+      let safe = 0, low = 0, out = 0, totalVal = 0;
+      state.products.forEach(p => {
+        const hpp = getProductBB(p) + ov.total;
+        totalVal += p.stock * hpp;
+        if (p.stock <= 0) out++;
+        else if (p.stock <= p.minStock) low++;
+        else safe++;
+      });
+
+      document.getElementById('stk-kpi-val').innerText = fmt(totalVal);
+      document.getElementById('stk-kpi-counts').innerText = `${safe} Aman • ${low} Tipis • ${out} Habis`;
+
+      const filtered = state.products.filter(p => {
+        if (stockFilter === 'ok') return p.stock > p.minStock;
+        if (stockFilter === 'low') return p.stock > 0 && p.stock <= p.minStock;
+        if (stockFilter === 'out') return p.stock <= 0;
+        return true;
+      });
+
+      document.getElementById('stock-list').innerHTML = filtered.length
+        ? filtered.map(p => {
+            const bb = getProductBB(p);
+            const hpp = bb + ov.total;
+            const status = p.stock <= 0 ? { lbl: 'HABIS', cls: 'bg-rose-900 text-rose-100' }
+              : p.stock <= p.minStock ? { lbl: 'MENIPIS', cls: 'bg-amber-700 text-amber-100' }
+              : { lbl: 'AMAN', cls: 'bg-emerald-900 text-emerald-200' };
+            return `
+              <div class="glass-card rounded-xl p-3 space-y-2 text-xs">
+                <div class="flex justify-between items-start gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${status.cls}">${status.lbl}</span>
+                      <p class="font-bold text-white truncate">${esc(p.name)}</p>
+                    </div>
+                    <p class="text-[10px] text-emerald-200/65 mt-0.5">BB ${fmt(bb)} • HPP ${fmt(hpp)} • FIFO: ${esc(p.fifoDate || '-')}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-sm font-extrabold text-amber-300 leading-none">${p.stock}</p>
+                    <p class="text-[9.5px] text-emerald-200/55">min ${p.minStock}</p>
+                  </div>
+                </div>
+                <div class="flex gap-1.5">
+                  <button onclick="openStockModal(${p.id}, 'RESTOCK')" class="flex-1 py-1.5 rounded-lg bg-emerald-800/80 text-emerald-100 text-[10.5px] font-bold">+ Restock</button>
+                  <button onclick="openStockModal(${p.id}, 'KOREKSI')" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-[10.5px] font-bold">− Koreksi</button>
+                  <button onclick="openStockModal(${p.id}, 'TERBUANG')" class="flex-1 py-1.5 rounded-lg bg-rose-900/70 text-rose-200 text-[10.5px] font-bold">Rusak/Sisa</button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="text-center text-xs text-emerald-200/55 py-6">Tidak ada produk pada filter ini.</p>';
+
+      // Logs
+      document.getElementById('stk-log-count').innerText = state.stockLogs.length + ' catatan';
+      document.getElementById('stock-log-list').innerHTML = state.stockLogs.length
+        ? state.stockLogs.slice().reverse().slice(0, 40).map(l => `
+            <div class="bg-[#09120f] rounded-lg px-2.5 py-2 flex justify-between items-center gap-2 text-[10.5px]">
+              <div class="min-w-0">
+                <p class="font-bold text-white truncate">${esc(l.productName)} <span class="text-emerald-200/55 font-normal">• ${esc(l.type)}</span></p>
+                <p class="text-[9.5px] text-emerald-200/55 truncate">${esc(l.time)}${l.note ? ' — ' + esc(l.note) : ''}</p>
+              </div>
+              <span class="font-extrabold shrink-0 ${l.delta >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${l.delta >= 0 ? '+' : ''}${l.delta}</span>
+            </div>
+          `).join('')
+        : '<p class="text-center text-[10.5px] text-emerald-200/50 py-3">Belum ada pergerakan stok.</p>';
+      lucide.createIcons();
+    }
+
+    function openStockModal(id, type) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('sm-id').value = id;
+      document.getElementById('sm-name').innerText = `${p.name} (stok saat ini: ${p.stock})`;
+      document.getElementById('sm-type').value = type || 'RESTOCK';
+      document.getElementById('sm-qty').value = 1;
+      document.getElementById('sm-note').value = '';
+      document.getElementById('sm-gen-note').value = '';
+      toggleWasteReason();
+      document.getElementById('stock-modal').classList.remove('hidden');
+    }
+    function closeStockModal() { document.getElementById('stock-modal').classList.add('hidden'); }
+    function toggleWasteReason() {
+      const isWaste = document.getElementById('sm-type').value === 'TERBUANG';
+      document.getElementById('sm-waste-wrap').classList.toggle('hidden', !isWaste);
+      document.getElementById('sm-general-note-wrap').classList.toggle('hidden', isWaste);
+    }
+    function saveStockMove() {
+      const id = Number(document.getElementById('sm-id').value);
+      const type = document.getElementById('sm-type').value;
+      const qty = Math.max(1, Number(document.getElementById('sm-qty').value) || 1);
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+
+      const delta = type === 'RESTOCK' ? qty : -qty;
+      p.stock = Math.max(0, p.stock + delta);
+      if (type === 'RESTOCK') p.fifoDate = todayISO();
+
+      const note = type === 'TERBUANG'
+        ? (document.getElementById('sm-note').value.trim() || 'Tidak terjual / rusak')
+        : (document.getElementById('sm-gen-note').value.trim() || '');
+
+      state.stockLogs.push({
+        id: Date.now(),
+        productId: p.id,
+        productName: p.name,
+        type,
+        delta,
+        note,
+        time: new Date().toLocaleString('id-ID')
+      });
+
+      if (type === 'TERBUANG') {
+        const lossBB = getProductBB(p) * qty;
+        state.wasteRecords.push({
+          id: Date.now(),
+          dateKey: todayISO(),
+          productName: p.name,
+          qty,
+          cost: lossBB,
+          note
+        });
+      }
+
+      persist();
+      closeStockModal();
+      renderAll();
+      showToast(type === 'TERBUANG' ? `Kerugian ${fmt(getProductBB(p) * qty)} dicatat` : 'Stok diperbarui');
+    }
+
+    // ---- RENDER OWNER & LABA BERSIH ----
+    function filterByPeriod(arr) {
+      const today = todayISO();
+      const cutoff7 = localDateKey(-6);
+      return arr.filter(x => {
+        if (ownerPeriod === 'today') return x.dateKey === today;
+        if (ownerPeriod === '7d') return x.dateKey >= cutoff7;
+        return true;
+      });
+    }
+
+    function renderOwner() {
+      document.querySelectorAll('.per-btn').forEach(b => {
+        const on = b.dataset.per === ownerPeriod;
+        b.className = on
+          ? 'per-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold gold-gradient text-[#0b1412]'
+          : 'per-btn px-2.5 py-1 rounded-lg text-[10.5px] font-bold text-emerald-200/65';
+      });
+      document.getElementById('owner-cost-mode').value = state.accounting.costMode || 'per_unit';
+
+      const op = state.accounting.opex;
+      document.getElementById('op-sewa').value = op.sewa || 0;
+      document.getElementById('op-promo').value = op.promo || 0;
+      document.getElementById('op-admin').value = op.admin || 0;
+      document.getElementById('op-pajak').value = op.pajak || 0;
+      document.getElementById('op-waste-manual').value = op.wasteManual || 0;
+
+      const txs = filterByPeriod(state.transactions).filter(t => !t.voided);
+      const wastes = filterByPeriod(state.wasteRecords);
+
+      const grossSales = txs.reduce((s, t) => s + (Number(t.subtotal) || 0), 0);
+      const totalDisc = txs.reduce((s, t) => s + (Number(t.discount) || 0), 0);
+      const netSales = grossSales - totalDisc;
+      const totalTax = txs.reduce((s, t) => s + (Number(t.tax) || 0), 0);
+      const totalSvc = txs.reduce((s, t) => s + (Number(t.service) || 0), 0);
+      const totalQty = txs.reduce((s, t) => s + t.items.reduce((a, i) => a + i.qty, 0), 0);
+
+      const totalBB = txs.reduce((s, t) => s + (Number(t.totalBB) || 0), 0);
+      const activeDays = Math.max(1, new Set(txs.map(t => t.dateKey)).size);
+      let totalTK = 0, totalBOP = 0;
+
+      if (state.accounting.costMode === 'daily_fixed') {
+        const mult = ownerPeriod === 'today' ? 1 : activeDays;
+        totalTK = getTKDaily() * mult;
+        totalBOP = getBOPDaily() * mult;
+      } else {
+        totalTK = txs.reduce((s, t) => s + (Number(t.totalTK) || 0), 0);
+        totalBOP = txs.reduce((s, t) => s + (Number(t.totalBOP) || 0), 0);
+      }
+
+      const totalHPP = totalBB + totalTK + totalBOP;
+      const grossProfit = netSales - totalHPP;
+
+      const opexTotal = (Number(op.sewa) || 0) + (Number(op.promo) || 0) + (Number(op.admin) || 0) + (Number(op.pajak) || 0);
+      const wasteAuto = wastes.reduce((s, w) => s + (Number(w.cost) || 0), 0);
+      const wasteTotal = wasteAuto + (Number(op.wasteManual) || 0);
+
+      const netProfit = grossProfit - opexTotal - wasteTotal;
+      const netMargin = netSales > 0 ? Math.round((netProfit / netSales) * 100) : 0;
+
+      // Estimate BEP (in units/day) using average contribution margin per product
+      const avgPrice = state.products.reduce((s, p) => s + p.price, 0) / Math.max(1, state.products.length);
+      const avgBB = state.products.reduce((s, p) => s + getProductBB(p), 0) / Math.max(1, state.products.length);
+      const avgCM = Math.max(1, avgPrice - avgBB);
+      const fixedDaily = getTKDaily() + getBOPDaily() + (Number(op.sewa) || 0);
+      const bepUnits = Math.ceil(fixedDaily / avgCM);
+
+      document.getElementById('own-net-profit').innerText = fmt(netProfit);
+      document.getElementById('own-net-margin').innerText = `${netMargin}% margin`;
+      document.getElementById('own-net-note').innerText = state.accounting.costMode === 'daily_fixed'
+        ? `Mode TK+BOP Aktual Harian (${fmt(getTKDaily() + getBOPDaily())}/hr)`
+        : `Mode Alokasi TK+BOP per Porsi Terjual`;
+
+      document.getElementById('own-kpi-sales').innerText = fmt(netSales);
+      document.getElementById('own-kpi-gross').innerText = fmt(grossProfit);
+      document.getElementById('own-kpi-tx').innerText = `${txs.length} nota • ${totalQty} porsi`;
+      document.getElementById('own-kpi-bep').innerText = `${bepUnits} porsi/hari`;
+
+      const row = (label, val, cls = 'text-white', bold = false) =>
+        `<div class="flex justify-between ${bold ? 'font-extrabold pt-1.5 border-t border-emerald-800/80' : ''}">
+          <span class="${bold ? 'text-white' : 'text-emerald-200/75'}">${label}</span>
+          <span class="${cls}">${val}</span>
+        </div>`;
+
+      document.getElementById('own-pnl-rows').innerHTML = [
+        row('Omzet Kotor (Subtotal)', fmt(grossSales)),
+        row('(−) Diskon Penjualan', '- ' + fmt(totalDisc), 'text-rose-300'),
+        row('= Penjualan Bersih', fmt(netSales), 'text-amber-300', true),
+        row('(−) Biaya Bahan Baku (BB)', '- ' + fmt(totalBB), 'text-rose-200'),
+        row(`(−) Tenaga Kerja (TK)`, '- ' + fmt(totalTK), 'text-rose-200'),
+        row(`(−) Overhead Pabrik (BOP)`, '- ' + fmt(totalBOP), 'text-rose-200'),
+        row('= Laba Kotor', fmt(grossProfit), grossProfit >= 0 ? 'text-emerald-300' : 'text-rose-400', true),
+        row('(−) Operasional Lain (Sewa/Promo/Admin/Pajak)', '- ' + fmt(opexTotal), 'text-rose-200'),
+        row(`(−) Produk Tidak Terjual / Terbuang`, '- ' + fmt(wasteTotal), 'text-rose-200'),
+        row('= LABA BERSIH', fmt(netProfit), netProfit >= 0 ? 'text-amber-300' : 'text-rose-400', true),
+        `<div class="pt-1 text-[10px] text-emerald-200/55 flex justify-between">
+          <span>Pajak & Service ditagihkan (titipan):</span>
+          <span>${fmt(totalTax + totalSvc)}</span>
+        </div>`
+      ].join('');
+
+      // Payment Breakdown
+      const pmMap = { Tunai: 0, QRIS: 0, Transfer: 0, 'E-Wallet': 0 };
+      txs.forEach(t => { pmMap[t.payMethod] = (pmMap[t.payMethod] || 0) + t.total; });
+      document.getElementById('own-payment-breakdown').innerHTML = Object.entries(pmMap).map(([k, v]) => `
+        <div class="bg-[#09120f] rounded-xl p-2.5 flex justify-between items-center">
+          <span class="text-emerald-200/70">${esc(k)}</span>
+          <b class="text-white">${fmt(v)}</b>
+        </div>
+      `).join('');
+
+      // Top Products
+      const salesMap = {};
+      txs.forEach(t => {
+        t.items.forEach(i => {
+          if (!salesMap[i.name]) salesMap[i.name] = { name: i.name, qty: 0, rev: 0 };
+          salesMap[i.name].qty += i.qty;
+          salesMap[i.name].rev += i.price * i.qty;
+        });
+      });
+      const tops = Object.values(salesMap).sort((a, b) => b.qty - a.qty).slice(0, 6);
+      const maxQ = tops.length ? tops[0].qty : 1;
+      document.getElementById('own-top-products').innerHTML = tops.length
+        ? tops.map(tp => `
+            <div class="space-y-1 text-[11px]">
+              <div class="flex justify-between">
+                <span class="font-semibold text-white truncate pr-2">${esc(tp.name)}</span>
+                <span class="text-amber-300 font-bold shrink-0">${tp.qty} terjual • ${fmt(tp.rev)}</span>
+              </div>
+              <div class="h-1.5 bg-[#09120f] rounded-full overflow-hidden">
+                <div class="h-full gold-gradient rounded-full" style="width:${Math.round((tp.qty / maxQ) * 100)}%"></div>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-center text-[11px] text-emerald-200/50 py-3">Belum ada transaksi pada periode ini.</p>';
+
+      // Tx History
+      const allInPeriod = filterByPeriod(state.transactions).slice().reverse();
+      document.getElementById('own-tx-list').innerHTML = allInPeriod.length
+        ? allInPeriod.map(t => `
+            <div class="bg-[#09120f] border ${t.voided ? 'border-rose-900/60 opacity-60' : 'border-emerald-900'} rounded-xl p-2.5 text-[10.5px] space-y-1.5">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="font-bold text-white">${esc(t.invoice)} ${t.voided ? '<span class="text-rose-400">[BATAL]</span>' : ''}</p>
+                  <p class="text-[9.5px] text-emerald-200/60">${esc(t.date)} • ${esc(t.payMethod)} • ${esc(t.orderType)}</p>
+                </div>
+                <b class="text-amber-300">${fmt(t.total)}</b>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="reprintTx(${t.id})" class="flex-1 py-1 rounded-lg bg-emerald-900/70 text-emerald-100 font-bold">Lihat Struk</button>
+                ${!t.voided ? `<button onclick="voidTx(${t.id})" class="px-2.5 py-1 rounded-lg bg-rose-950 text-rose-300 font-bold">Void</button>` : ''}
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-center text-[11px] text-emerald-200/50 py-4">Belum ada riwayat transaksi.</p>';
+      lucide.createIcons();
+    }
+
+    function saveOpex() {
+      state.accounting.opex = {
+        sewa: Number(document.getElementById('op-sewa').value) || 0,
+        promo: Number(document.getElementById('op-promo').value) || 0,
+        admin: Number(document.getElementById('op-admin').value) || 0,
+        pajak: Number(document.getElementById('op-pajak').value) || 0,
+        wasteManual: Number(document.getElementById('op-waste-manual').value) || 0
+      };
+      persist();
+      renderOwner();
+      showToast('Laba Bersih diperbarui!');
+    }
+
+    function voidTx(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx || tx.voided) return;
+      if (!confirm(`Batalkan transaksi ${tx.invoice}? Stok akan dikembalikan otomatis.`)) return;
+      tx.voided = true;
+      tx.items.forEach(i => {
+        const p = state.products.find(x => x.id === i.id);
+        if (p) {
+          p.stock += i.qty;
+          state.stockLogs.push({
+            id: Date.now() + Math.random(),
+            productId: p.id, productName: p.name, type: 'VOID', delta: i.qty,
+            note: 'Batal ' + tx.invoice, time: new Date().toLocaleString('id-ID')
+          });
+        }
+      });
+      persist();
+      renderAll();
+      showToast('Transaksi dibatalkan & stok kembali');
+    }
+
+    // ---- ADD / EDIT PRODUCT + PHOTO + RECIPE ----
+    function openProductModal(id = null) {
+      tempPhoto = '';
+      tempRecipe = [];
+      document.getElementById('pm-id').value = id || '';
+      document.getElementById('pm-title').innerText = id ? 'Edit Menu & Kartu Resep' : 'Tambah Menu Baru';
+      document.getElementById('pm-del-btn').classList.toggle('hidden', !id);
+      document.getElementById('pm-photo-url').value = '';
+
+      if (id) {
+        const p = state.products.find(x => x.id === id);
+        document.getElementById('pm-name').value = p.name;
+        document.getElementById('pm-cat').value = p.cat;
+        document.getElementById('pm-price').value = p.price;
+        document.getElementById('pm-stock').value = p.stock;
+        document.getElementById('pm-minstock').value = p.minStock ?? 5;
+        document.getElementById('pm-note').value = p.note || '';
+        document.getElementById('pm-fifo').value = p.fifoDate || todayISO();
+        document.getElementById('pm-supplier').value = p.supplier || '';
+        tempPhoto = p.photo || '';
+        tempRecipe = (p.recipe || []).map(r => ({ ...r }));
+      } else {
+        document.getElementById('pm-name').value = '';
+        document.getElementById('pm-cat').value = 'Makanan';
+        document.getElementById('pm-price').value = '';
+        document.getElementById('pm-stock').value = 20;
+        document.getElementById('pm-minstock').value = 5;
+        document.getElementById('pm-note').value = '';
+        document.getElementById('pm-fifo').value = todayISO();
+        document.getElementById('pm-supplier').value = '';
+        tempRecipe = [{ name: 'Bahan Utama', qty: '1 porsi', cost: 0 }];
+      }
+      renderPmPhoto();
+      renderRecipeRows();
+      document.getElementById('product-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeProductModal() { document.getElementById('product-modal').classList.add('hidden'); }
+
+    function renderPmPhoto() {
+      const img = document.getElementById('pm-photo-preview');
+      const ph = document.getElementById('pm-photo-placeholder');
+      if (tempPhoto) {
+        img.src = tempPhoto;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const max = 400;
+          let w = img.width, h = img.height;
+          if (w > max) { h = Math.round(h * max / w); w = max; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          tempPhoto = canvas.toDataURL('image/jpeg', 0.72);
+          renderPmPhoto();
+          showToast('Foto siap disimpan');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function applyPhotoUrl() {
+      const url = document.getElementById('pm-photo-url').value.trim();
+      if (url) { tempPhoto = url; renderPmPhoto(); }
+    }
+    function clearPhoto() {
+      tempPhoto = '';
+      document.getElementById('pm-photo-url').value = '';
+      renderPmPhoto();
+    }
+
+    function renderRecipeRows() {
+      const box = document.getElementById('pm-recipe-rows');
+      box.innerHTML = tempRecipe.map((r, i) => `
+        <div class="grid grid-cols-12 gap-1 items-center">
+          <input value="${esc(r.name)}" oninput="updateRecipe(${i}, 'name', this.value)" placeholder="Bahan" class="col-span-5 bg-[#0d1815] border border-emerald-800 rounded px-2 py-1 text-[10.5px] text-white" />
+          <input value="${esc(r.qty)}" oninput="updateRecipe(${i}, 'qty', this.value)" placeholder="Takaran" class="col-span-3 bg-[#0d1815] border border-emerald-800 rounded px-1.5 py-1 text-[10.5px] text-white" />
+          <input type="number" min="0" value="${Number(r.cost) || 0}" oninput="updateRecipe(${i}, 'cost', this.value)" placeholder="Rp" class="col-span-3 bg-[#0d1815] border border-emerald-800 rounded px-1.5 py-1 text-[10.5px] text-amber-300 text-right" />
+          <button onclick="removeRecipeRow(${i})" class="col-span-1 text-rose-400 text-center font-bold">×</button>
+        </div>
+      `).join('');
+      refreshPmSummary();
+    }
+
+    function addRecipeRow() {
+      tempRecipe.push({ name: '', qty: '1 porsi', cost: 0 });
+      renderRecipeRows();
+    }
+    function removeRecipeRow(i) {
+      tempRecipe.splice(i, 1);
+      renderRecipeRows();
+    }
+    function updateRecipe(i, key, val) {
+      if (!tempRecipe[i]) return;
+      tempRecipe[i][key] = key === 'cost' ? (Number(val) || 0) : val;
+      refreshPmSummary();
+    }
+    function refreshPmSummary() {
+      const bb = tempRecipe.reduce((s, r) => s + (Number(r.cost) || 0), 0);
+      const ov = getOverheadPerUnit().total;
+      const hpp = bb + ov;
+      const price = Number(document.getElementById('pm-price').value) || 0;
+      const margin = price - hpp;
+      document.getElementById('pm-bb-total').innerText = fmt(bb);
+      document.getElementById('pm-ov-total').innerText = fmt(ov);
+      document.getElementById('pm-hpp-total').innerText = fmt(hpp);
+      document.getElementById('pm-margin-total').innerText = fmt(margin);
+      document.getElementById('pm-margin-total').className = margin >= 0 ? 'text-emerald-300' : 'text-rose-400';
+    }
+
+    function saveProduct() {
+      const id = Number(document.getElementById('pm-id').value);
+      const name = document.getElementById('pm-name').value.trim();
+      const price = Number(document.getElementById('pm-price').value) || 0;
+      if (!name) return showToast('Nama menu wajib diisi');
+      if (price <= 0) return showToast('Harga jual harus lebih dari 0');
+
+      const cleanRecipe = tempRecipe
+        .map(r => ({ name: (r.name || '').trim() || 'Bahan', qty: (r.qty || '').trim() || '-', cost: Number(r.cost) || 0 }))
+        .filter(r => r.cost > 0 || r.name !== 'Bahan');
+
+      const data = {
+        name,
+        cat: document.getElementById('pm-cat').value,
+        price,
+        stock: Math.max(0, Number(document.getElementById('pm-stock').value) || 0),
+        minStock: Math.max(0, Number(document.getElementById('pm-minstock').value) || 0),
+        note: document.getElementById('pm-note').value.trim(),
+        fifoDate: document.getElementById('pm-fifo').value || todayISO(),
+        supplier: document.getElementById('pm-supplier').value.trim(),
+        photo: tempPhoto,
+        recipe: cleanRecipe
+      };
+
+      if (id) {
+        const idx = state.products.findIndex(x => x.id === id);
+        if (idx >= 0) state.products[idx] = { ...state.products[idx], ...data };
+        showToast('Menu diperbarui');
+      } else {
+        state.products.push({ id: Date.now(), source: 'Input Manual', ...data });
+        showToast('Menu baru ditambahkan');
+      }
+      persist();
+      closeProductModal();
+      renderAll();
+    }
+
+    function deleteProduct() {
+      const id = Number(document.getElementById('pm-id').value);
+      if (!id) return;
+      if (!confirm('Hapus menu ini secara permanen?')) return;
+      state.products = state.products.filter(x => x.id !== id);
+      cart = cart.filter(c => c.id !== id);
+      persist();
+      closeProductModal();
+      updateCartBadges();
+      renderAll();
+      showToast('Menu dihapus');
+    }
+
+    // ---- CART & CHECKOUT ----
+    function addToCart(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p || p.stock <= 0) return showToast('Stok habis!');
+      const ex = cart.find(c => c.id === id);
+      if (ex) {
+        if (ex.qty >= p.stock) return showToast('Melebihi stok tersedia');
+        ex.qty++;
+      } else {
+        cart.push({ id: p.id, name: p.name, price: p.price, bb: getProductBB(p), qty: 1 });
+      }
+      updateCartBadges();
+      renderMenu();
+    }
+
+    function updateCartBadges() {
+      const qty = cart.reduce((s, c) => s + c.qty, 0);
+      const sub = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const badge = document.getElementById('cart-badge');
+      badge.innerText = qty;
+      badge.classList.toggle('hidden', qty === 0);
+      document.getElementById('float-qty').innerText = qty;
+      document.getElementById('float-total').innerText = fmt(sub) + ' →';
+      document.getElementById('floating-cart').classList.toggle('hidden', !(activeTab === 'kasir' && qty > 0));
+    }
+
+    function openCartModal() {
+      document.getElementById('co-tax-pct').value = Number(state.store.defaultTax) || 0;
+      renderCartItems();
+      recalcCart();
+      document.getElementById('cart-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeCartModal() { document.getElementById('cart-modal').classList.add('hidden'); }
+
+    function renderCartItems() {
+      const box = document.getElementById('cart-items');
+      if (!cart.length) {
+        box.innerHTML = '<p class="text-center text-emerald-200/55 py-6">Keranjang kosong. Pilih menu di halaman Kasir.</p>';
+        return;
+      }
+      box.innerHTML = cart.map(c => `
+        <div class="bg-[#09120f] border border-emerald-900 rounded-xl p-2.5 flex justify-between items-center gap-2">
+          <div class="min-w-0">
+            <p class="font-bold text-white truncate">${esc(c.name)}</p>
+            <p class="text-[10.5px] text-amber-300">${fmt(c.price)} × ${c.qty} = <b>${fmt(c.price * c.qty)}</b></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="changeCart(${c.id}, -1)" class="w-7 h-7 rounded-lg bg-rose-900/70 text-rose-100 font-bold">−</button>
+            <span class="w-5 text-center font-bold">${c.qty}</span>
+            <button onclick="changeCart(${c.id}, 1)" class="w-7 h-7 rounded-lg bg-emerald-800 text-amber-300 font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changeCart(id, delta) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx < 0) return;
+      if (delta > 0) {
+        const p = state.products.find(x => x.id === id);
+        if (p && cart[idx].qty >= p.stock) return showToast('Melebihi stok');
+      }
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartBadges();
+      renderCartItems();
+      recalcCart();
+      renderMenu();
+    }
+
+    function getCartNumbers() {
+      const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const discVal = Math.max(0, Number(document.getElementById('co-disc-val').value) || 0);
+      const discType = document.getElementById('co-disc-type').value;
+      const discount = Math.min(subtotal, discType === 'pct' ? Math.round(subtotal * discVal / 100) : discVal);
+      const dpp = Math.max(0, subtotal - discount);
+      const taxPct = Math.max(0, Number(document.getElementById('co-tax-pct').value) || 0);
+      const svcPct = Math.max(0, Number(document.getElementById('co-svc-pct').value) || 0);
+      const tax = Math.round(dpp * taxPct / 100);
+      const service = Math.round(dpp * svcPct / 100);
+      const rawTotal = dpp + tax + service;
+      const roundTo = Number(document.getElementById('co-round').value) || 0;
+      const total = roundTo > 0 ? Math.round(rawTotal / roundTo) * roundTo : rawTotal;
+      const rounding = total - rawTotal;
+      return { subtotal, discount, taxPct, tax, svcPct, service, rounding, total };
+    }
+
+    function recalcCart() {
+      const n = getCartNumbers();
+      document.getElementById('co-subtotal').innerText = fmt(n.subtotal);
+      document.getElementById('co-disc-rp').innerText = '- ' + fmt(n.discount);
+      document.getElementById('co-tax-rp').innerText = fmt(n.tax);
+      document.getElementById('co-svc-rp').innerText = fmt(n.service);
+      document.getElementById('co-round-rp').innerText = (n.rounding >= 0 ? '' : '- ') + fmt(Math.abs(n.rounding));
+      document.getElementById('co-total').innerText = fmt(n.total);
+      updateChange();
+    }
+
+    function onPayMethodChange() {
+      const m = document.getElementById('co-pay-method').value;
+      if (m !== 'Tunai') setExactCash();
+    }
+    function setExactCash() {
+      document.getElementById('co-pay-amount').value = getCartNumbers().total;
+      updateChange();
+    }
+    function addQuickCash(amt) {
+      const cur = Number(document.getElementById('co-pay-amount').value) || 0;
+      document.getElementById('co-pay-amount').value = cur + amt;
+      updateChange();
+    }
+    function updateChange() {
+      const total = getCartNumbers().total;
+      const pay = Number(document.getElementById('co-pay-amount').value) || 0;
+      const diff = pay - total;
+      const el = document.getElementById('co-change');
+      el.innerText = diff >= 0 ? fmt(diff) : 'Kurang ' + fmt(Math.abs(diff));
+      el.className = diff >= 0 ? 'text-emerald-300 text-sm' : 'text-rose-400 text-sm';
+    }
+
+    function completeTransaction() {
+      if (!cart.length) return showToast('Keranjang masih kosong');
+      const n = getCartNumbers();
+      const payMethod = document.getElementById('co-pay-method').value;
+      const payInput = document.getElementById('co-pay-amount').value;
+      const paid = payInput === '' ? n.total : Number(payInput);
+      if (paid < n.total) return showToast('Nominal pembayaran kurang!');
+
+      const ov = getOverheadPerUnit();
+      const totalBB = cart.reduce((s, c) => s + (Number(c.bb) || 0) * c.qty, 0);
+      const totalQty = cart.reduce((s, c) => s + c.qty, 0);
+      const totalTK = Math.round(ov.tkUnit * totalQty);
+      const totalBOP = Math.round(ov.bopUnit * totalQty);
+
+      // Deduct stock + log
+      const nowStr = new Date().toLocaleString('id-ID');
+      const invNum = 'BC-' + String(Date.now()).slice(-6);
+      cart.forEach(c => {
+        const p = state.products.find(x => x.id === c.id);
+        if (p) {
+          p.stock = Math.max(0, p.stock - c.qty);
+          state.stockLogs.push({
+            id: Date.now() + Math.random(),
+            productId: p.id, productName: p.name, type: 'PENJUALAN', delta: -c.qty,
+            note: invNum, time: nowStr
+          });
+        }
+      });
+
+      const tx = {
+        id: Date.now(),
+        invoice: invNum,
+        dateKey: todayISO(),
+        date: nowStr,
+        cashier: state.store.cashier || 'Kasir',
+        customer: document.getElementById('co-cust-name').value.trim() || 'Umum',
+        customerWA: document.getElementById('co-cust-wa').value.trim(),
+        orderType: document.getElementById('co-order-type').value,
+        note: document.getElementById('co-note').value.trim(),
+        payMethod,
+        items: cart.map(c => ({ ...c })),
+        ...n,
+        paid,
+        change: Math.max(0, paid - n.total),
+        totalBB, totalTK, totalBOP,
+        voided: false
+      };
+
+      state.transactions.push(tx);
+      cart = [];
+
+      // Clear checkout inputs cleanly
+      document.getElementById('co-pay-amount').value = '';
+      document.getElementById('co-disc-val').value = '0';
+      document.getElementById('co-svc-pct').value = '0';
+      document.getElementById('co-cust-name').value = '';
+      document.getElementById('co-cust-wa').value = '';
+      document.getElementById('co-note').value = '';
+      document.getElementById('co-round').value = '0';
+
+      persist();
+      updateCartBadges();
+      closeCartModal();
+      renderAll();
+      showReceipt(tx);
+      showToast('Transaksi ' + tx.invoice + ' berhasil!');
+    }
+
+    // ---- RECEIPT & THERMAL PRINTER ----
+    function buildReceiptPlainText(tx, width) {
+      const sep = '-'.repeat(width);
+      const padLR = (l, r) => {
+        const left = String(l);
+        const right = String(r);
+        const space = width - left.length - right.length;
+        if (space >= 1) return left + ' '.repeat(space) + right;
+        return left.slice(0, Math.max(1, width - right.length - 1)) + ' ' + right;
+      };
+      const center = (s) => {
+        const str = String(s).slice(0, width);
+        const pad = Math.max(0, Math.floor((width - str.length) / 2));
+        return ' '.repeat(pad) + str;
+      };
+
+      const lines = [
+        center((state.store.name || 'KEDAI SOPIKOPI BABY CEO').toUpperCase()),
+        center(state.store.address || ''),
+        state.store.wa ? center('WA: ' + state.store.wa) : '',
+        sep,
+        padLR('Nota: ' + tx.invoice, tx.orderType || ''),
+        'Tgl : ' + tx.date,
+        'Ksr : ' + (tx.cashier || 'Kasir'),
+        'Plg : ' + (tx.customer || 'Umum'),
+        sep
+      ].filter(Boolean);
+
+      tx.items.forEach(i => {
+        lines.push(i.name);
+        lines.push(padLR(` ${i.qty} x ${fmt(i.price)}`, fmt(i.price * i.qty)));
+      });
+      if (tx.note) { lines.push('Cat: ' + tx.note); }
+      lines.push(sep);
+      lines.push(padLR('Subtotal', fmt(tx.subtotal)));
+      if (tx.discount > 0) lines.push(padLR('Diskon', '-' + fmt(tx.discount)));
+      if (tx.tax > 0) lines.push(padLR(`Pajak (${tx.taxPct}%)`, fmt(tx.tax)));
+      if (tx.service > 0) lines.push(padLR(`Service (${tx.svcPct}%)`, fmt(tx.service)));
+      if (tx.rounding !== 0) lines.push(padLR('Pembulatan', fmt(tx.rounding)));
+      lines.push(sep);
+      lines.push(padLR('TOTAL', fmt(tx.total)));
+      lines.push(padLR(tx.payMethod, fmt(tx.paid)));
+      lines.push(padLR('Kembalian', fmt(tx.change)));
+      lines.push(sep);
+      lines.push(center(state.store.footer || 'Terima kasih!'));
+      return lines.join('\n');
+    }
+
+    function showReceipt(tx) {
+      activeReceiptTx = tx;
+      setPaperSize(Number(state.store.paperSize) || 58);
+      document.getElementById('receipt-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function reprintTx(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (tx) showReceipt(tx);
+    }
+
+    function setPaperSize(mm) {
+      state.store.paperSize = mm;
+      persist();
+      const area = document.getElementById('print-area');
+      area.classList.toggle('size-58', mm === 58);
+      area.classList.toggle('size-80', mm === 80);
+      document.getElementById('rcp-btn-58').className = mm === 58 ? 'px-2 py-0.5 rounded text-[10px] font-bold gold-gradient text-[#0b1412]' : 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-200';
+      document.getElementById('rcp-btn-80').className = mm === 80 ? 'px-2 py-0.5 rounded text-[10px] font-bold gold-gradient text-[#0b1412]' : 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-200';
+      if (activeReceiptTx) {
+        const w = mm === 80 ? 44 : 32;
+        area.innerHTML = `<pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:inherit;">${esc(buildReceiptPlainText(activeReceiptTx, w))}</pre>`;
+      }
+    }
+
+    function printThermal() {
+      window.print();
+    }
+
+    function printRawBT() {
+      if (!activeReceiptTx) return;
+      const w = (Number(state.store.paperSize) === 80) ? 44 : 32;
+      const txt = buildReceiptPlainText(activeReceiptTx, w) + '\n\n\n';
+      const b64 = btoa(unescape(encodeURIComponent(txt)));
+      window.location.href = 'rawbt:base64,' + b64;
+      showToast('Membuka aplikasi RawBT...');
+    }
+
+    function copyEscPosText() {
+      if (!activeReceiptTx) return;
+      const w = (Number(state.store.paperSize) === 80) ? 44 : 32;
+      const txt = buildReceiptPlainText(activeReceiptTx, w);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Teks struk disalin!'));
+      } else {
+        showToast('Browser tidak mendukung salin otomatis');
+      }
+    }
+
+    function sendWhatsAppReceipt() {
+      if (!activeReceiptTx) return;
+      const txt = buildReceiptPlainText(activeReceiptTx, 32);
+      let phone = (activeReceiptTx.customerWA || '').replace(/\D/g, '');
+      if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(txt)}`
+        : `https://wa.me/?text=${encodeURIComponent(txt)}`;
+      window.open(url, '_blank');
+    }
+
+    function closeReceiptModal() { document.getElementById('receipt-modal').classList.add('hidden'); }
+
+    // ---- SETTINGS & BACKUP ----
+    function openSettingsModal() {
+      document.getElementById('set-store-name').value = state.store.name || '';
+      document.getElementById('set-store-addr').value = state.store.address || '';
+      document.getElementById('set-store-wa').value = state.store.wa || '';
+      document.getElementById('set-cashier').value = state.store.cashier || '';
+      document.getElementById('set-footer').value = state.store.footer || '';
+      document.getElementById('set-tax').value = state.store.defaultTax || 0;
+      document.getElementById('set-paper').value = state.store.paperSize || 58;
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+    function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+    function saveStoreSettings() {
+      state.store.name = document.getElementById('set-store-name').value.trim() || 'Kedai Sopikopi Baby CEO';
+      state.store.address = document.getElementById('set-store-addr').value.trim();
+      state.store.wa = document.getElementById('set-store-wa').value.trim();
+      state.store.cashier = document.getElementById('set-cashier').value.trim() || 'Kasir';
+      state.store.footer = document.getElementById('set-footer').value.trim() || 'Terima kasih!';
+      state.store.defaultTax = Number(document.getElementById('set-tax').value) || 0;
+      state.store.paperSize = Number(document.getElementById('set-paper').value) || 58;
+      persist();
+      closeSettingsModal();
+      renderHeader();
+      showToast('Pengaturan toko disimpan');
+    }
+
+    function downloadFile(name, content, type) {
+      const payload = type.includes('text/csv') ? '\uFEFF' + content : content;
+      const blob = new Blob([payload], { type });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function csvCell(v) {
+      const s = String(v ?? '');
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function exportCostCSV() {
+      const ov = getOverheadPerUnit();
+      const rows = [['Menu', 'Kategori', 'Sumber', 'BB/Porsi', 'TK/Porsi', 'BOP/Porsi', 'Total HPP', 'Harga Jual', 'Selisih', 'Margin %']];
+      state.products.forEach(p => {
+        const bb = getProductBB(p);
+        const hpp = bb + ov.total;
+        const sel = p.price - hpp;
+        const pct = p.price > 0 ? ((sel / p.price) * 100).toFixed(1) : '0';
+        rows.push([p.name, p.cat, p.source || '', bb, Math.round(ov.tkUnit), Math.round(ov.bopUnit), Math.round(hpp), p.price, Math.round(sel), pct]);
+      });
+      downloadFile(`biaya-produksi-${todayISO()}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv;charset=utf-8;');
+      showToast('CSV biaya produksi diunduh');
+    }
+
+    function exportStockCSV() {
+      const ov = getOverheadPerUnit();
+      const rows = [['Menu', 'Kategori', 'Stok', 'Min Stok', 'Status', 'BB/Porsi', 'HPP/Porsi', 'Nilai Stok', 'FIFO Date']];
+      state.products.forEach(p => {
+        const bb = getProductBB(p);
+        const hpp = bb + ov.total;
+        const status = p.stock <= 0 ? 'Habis' : p.stock <= p.minStock ? 'Menipis' : 'Aman';
+        rows.push([p.name, p.cat, p.stock, p.minStock, status, bb, Math.round(hpp), Math.round(hpp * p.stock), p.fifoDate || '']);
+      });
+      downloadFile(`stok-inventori-${todayISO()}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv;charset=utf-8;');
+      showToast('CSV stok diunduh');
+    }
+
+    function exportTxCSV() {
+      const rows = [['No Nota', 'Tanggal', 'Pelanggan', 'Tipe', 'Metode', 'Subtotal', 'Diskon', 'Pajak', 'Service', 'Pembulatan', 'Total', 'BB', 'TK', 'BOP', 'Status']];
+      state.transactions.forEach(t => {
+        rows.push([t.invoice, t.date, t.customer, t.orderType, t.payMethod, t.subtotal, t.discount, t.tax, t.service, t.rounding, t.total, t.totalBB, t.totalTK, t.totalBOP, t.voided ? 'BATAL' : 'OK']);
+      });
+      downloadFile(`transaksi-${todayISO()}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv;charset=utf-8;');
+      showToast('CSV transaksi diunduh');
+    }
+
+    function exportReportCSV() {
+      const txs = filterByPeriod(state.transactions).filter(t => !t.voided);
+      const wastes = filterByPeriod(state.wasteRecords);
+      const op = state.accounting.opex;
+      const grossSales = txs.reduce((s, t) => s + t.subtotal, 0);
+      const disc = txs.reduce((s, t) => s + t.discount, 0);
+      const netSales = grossSales - disc;
+      const bb = txs.reduce((s, t) => s + t.totalBB, 0);
+      const days = Math.max(1, new Set(txs.map(t => t.dateKey)).size);
+      const tk = state.accounting.costMode === 'daily_fixed' ? getTKDaily() * (ownerPeriod === 'today' ? 1 : days) : txs.reduce((s, t) => s + t.totalTK, 0);
+      const bop = state.accounting.costMode === 'daily_fixed' ? getBOPDaily() * (ownerPeriod === 'today' ? 1 : days) : txs.reduce((s, t) => s + t.totalBOP, 0);
+      const grossProfit = netSales - (bb + tk + bop);
+      const opexSum = (Number(op.sewa) || 0) + (Number(op.promo) || 0) + (Number(op.admin) || 0) + (Number(op.pajak) || 0);
+      const wasteSum = wastes.reduce((s, w) => s + w.cost, 0) + (Number(op.wasteManual) || 0);
+      const netProfit = grossProfit - opexSum - wasteSum;
+
+      const rows = [
+        ['Komponen', 'Nominal (Rp)'],
+        ['Periode', ownerPeriod],
+        ['Omzet Kotor', grossSales],
+        ['Diskon Penjualan', -disc],
+        ['Penjualan Bersih', netSales],
+        ['Biaya Bahan Baku (BB)', -bb],
+        ['Biaya Tenaga Kerja (TK)', -tk],
+        ['Biaya Overhead Pabrik (BOP)', -bop],
+        ['Laba Kotor', grossProfit],
+        ['Sewa Tempat', -(Number(op.sewa) || 0)],
+        ['Promosi', -(Number(op.promo) || 0)],
+        ['Administrasi', -(Number(op.admin) || 0)],
+        ['Pajak Usaha / Lainnya', -(Number(op.pajak) || 0)],
+        ['Produk Tidak Terjual / Terbuang', -wasteSum],
+        ['LABA BERSIH', netProfit]
+      ];
+      downloadFile(`laba-rugi-${ownerPeriod}-${todayISO()}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv;charset=utf-8;');
+      showToast('CSV Laba Rugi diunduh');
+    }
+
+    function downloadBackup() {
+      downloadFile(`backup-sopikopi-babyceo-${todayISO()}.json`, JSON.stringify(state, null, 2), 'application/json');
+      showToast('Backup JSON diunduh');
+    }
+
+    function restoreBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.products || !parsed.accounting) throw new Error('Format salah');
+          state = parsed;
+          persist();
+          closeSettingsModal();
+          renderAll();
+          showToast('Data berhasil dipulihkan!');
+        } catch (err) {
+          showToast('File backup tidak valid');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function resetTransactions() {
+      if (!confirm('Hapus semua riwayat transaksi, log stok, dan catatan rugi? Menu & resep tetap aman.')) return;
+      state.transactions = [];
+      state.stockLogs = [];
+      state.wasteRecords = [];
+      persist();
+      closeSettingsModal();
+      renderAll();
+      showToast('Riwayat transaksi dihapus');
+    }
+
+    function resetFactory() {
+      if (!confirm('Reset SEMUA data (termasuk menu tambahan & foto) kembali ke data awal dokumen?')) return;
+      state = buildDefaultState();
+      cart = [];
+      persist();
+      closeSettingsModal();
+      updateCartBadges();
+      renderAll();
+      showToast('Berhasil reset ke data awal');
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderMenu();
+      if (activeTab === 'akuntansi') renderAkuntansi();
+      if (activeTab === 'stok') renderStok();
+      if (activeTab === 'owner') renderOwner();
+      updateCartBadges();
+      lucide.createIcons();
+    }
+
+    // Boot
+    switchTab('kasir');
+  </script>
+</body>
+</html>
